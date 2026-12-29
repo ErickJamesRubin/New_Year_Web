@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1628" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%230B1628'/%3E%3Cpath d='M32 10 L36 26 L52 32 L36 38 L32 54 L28 38 L12 32 L28 26 Z' fill='%23E8C97E'/%3E%3C/svg%3E" />
+  <title>Happy New Year's Eve 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Great+Vibes&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-screen="intro">
+  <!-- Full-viewport cinematic world: night sky, moon, clouds, fireworks, 3-layer skyline, water reflection, crowd -->
+  <canvas id="world-canvas" class="world-canvas" aria-hidden="true"></canvas>
+
+  <!-- Subtle readability vignette keeping foreground text crisp while fireworks shine -->
+  <div class="sky-scrim" aria-hidden="true"></div>
+
+  <!-- Firework Flash / Sparkle Transition Overlay -->
+  <div id="transition-flash" class="transition-flash" aria-hidden="true"></div>
+
+  <!-- Persistent Top HUD -->
+  <header class="app-hud" role="banner">
+    <button type="button" id="btn-back" class="hud-btn hud-btn--back is-hidden" aria-label="Go back">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 18l-6-6 6-6" />
+      </svg>
+      <span>Back</span>
+    </button>
+
+    <button type="button" id="btn-sound" class="hud-btn hud-btn--sound" aria-label="Turn sound off" aria-pressed="true" title="Sound on">
+      <svg class="icon-sound-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <line x1="23" y1="9" x2="17" y2="15" />
+        <line x1="17" y1="9" x2="23" y2="15" />
+      </svg>
+      <svg class="icon-sound-on" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+      </svg>
+      <span class="sound-label">Sound On</span>
+    </button>
+  </header>
+
+  <!-- Full-screen Tap to Begin Overlay (unlocks audio + starts intro, fireworks, and sounds together) -->
+  <div id="tap-to-begin-overlay" class="tap-begin-overlay" role="dialog" aria-modal="true" aria-labelledby="tap-begin-title">
+    <div class="tap-begin-content">
+      <p class="eyebrow-year">✦ New Year's Eve &middot; 2027 ✦</p>
+      <h2 id="tap-begin-title" class="script-title tap-begin-title">A sky full of sparks awaits</h2>
+      <button type="button" id="btn-tap-begin" class="tap-begin-btn">
+        <span class="celebrate-spark" aria-hidden="true">✦</span>
+        <span>Tap to begin</span>
+        <span class="celebrate-spark" aria-hidden="true">✦</span>
+      </button>
+      <p class="tap-begin-hint">Tap anywhere or press Enter / Space</p>
+    </div>
+  </div>
+
+  <main id="app" class="app-main">
+    <!-- ==================== SCREEN 1: INTRO ==================== -->
+    <section id="screen-intro" class="screen screen--intro is-active" aria-labelledby="intro-title">
+      <p id="intro-opening-hint" class="opening-hint is-gone" aria-live="polite">Look up at the sky… ✨</p>
+
+      <div id="intro-stage" class="intro-stage is-waiting">
+        <p class="eyebrow-year" aria-hidden="true">✦ Welcoming 2027 ✦</p>
+        <h1 id="intro-title" class="script-title intro-title">
+          Happy New Year's Eve, <span data-bind="herName">[HER NAME]</span>!
+        </h1>
+
+        <div class="envelope-stage">
+          <button type="button" id="btn-envelope" class="envelope-btn" aria-label="Open your New Year's Eve envelope">
+            <span class="envelope-shadow" aria-hidden="true"></span>
+            <span class="envelope" id="envelope" aria-hidden="true">
+              <span class="envelope-back"></span>
+              <span class="envelope-letter-peek">
+                <span class="peek-line">2027</span>
+                <span class="peek-sub">For you</span>
+              </span>
+              <span class="envelope-pocket"></span>
+              <span class="envelope-flap"></span>
+              <span class="envelope-seal">
+                <svg viewBox="0 0 60 60" width="54" height="54" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <radialGradient id="sealGrad" cx="35%" cy="30%" r="70%">
+                      <stop offset="0%" stop-color="#FFD4E4" />
+                      <stop offset="55%" stop-color="#E589AB" />
+                      <stop offset="100%" stop-color="#AE4E72" />
+                    </radialGradient>
+                  </defs>
+                  <circle cx="30" cy="30" r="26" fill="url(#sealGrad)" />
+                  <circle cx="30" cy="30" r="20" fill="none" stroke="#F8DFE8" stroke-width="1.4" stroke-opacity="0.72" />
+                  <path d="M30 18 Q32 27 41 30 Q32 33 30 42 Q28 33 19 30 Q28 27 30 18 Z" fill="#FFF8EE" />
+                </svg>
+              </span>
+              <svg class="envelope-sprig" viewBox="0 0 56 76" width="42" height="58" aria-hidden="true">
+                <path d="M12 68 Q22 40 42 12" fill="none" stroke="#E8C97E" stroke-width="1.8" stroke-linecap="round" />
+                <circle cx="24" cy="48" r="3.4" fill="#F6E3B0" />
+                <circle cx="31" cy="38" r="2.8" fill="#85CED1" />
+                <circle cx="28" cy="27" r="3" fill="#F6E3B0" />
+                <circle cx="39" cy="25" r="3.2" fill="#F7A8C4" />
+                <circle cx="43" cy="12" r="3.5" fill="#FFF4CF" />
+                <circle cx="19" cy="36" r="2.4" fill="#FFF4CF" />
+              </svg>
+            </span>
+          </button>
+
+          <button type="button" id="btn-tap-open" class="tap-open-label">Tap to open</button>
+          <p class="sky-tip">Tap the sky anytime to launch fireworks &middot; hold for a bigger burst</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: MENU "FOR YOU" ==================== -->
+    <section id="screen-menu" class="screen screen--menu" aria-labelledby="menu-title" hidden>
+      <div class="screen-inner menu-inner">
+        <header class="section-header section-header--compact">
+          <p class="section-eyebrow">New Year's Eve &middot; 2027</p>
+          <h2 id="menu-title" class="script-title section-title">For you</h2>
+          <p class="section-subtitle">A few quiet little things under the fireworks, <span data-bind="herName">[HER NAME]</span>.</p>
+        </header>
+
+        <!-- 4 Frosted Glass Menu Cards with 3D tilt & glowing border -->
+        <nav class="menu-grid" aria-label="New Year's Eve surprises">
+          <button type="button" class="menu-card tilt-card" data-nav="letter">
+            <span class="menu-card-glow" aria-hidden="true"></span>
+            <span class="menu-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="46" height="46" fill="none">
+                <rect x="8" y="16" width="48" height="34" rx="5" fill="#FFF8EE" stroke="#E8C97E" stroke-width="2.4" />
+                <path d="M10 18 L32 36 L54 18" stroke="#D4AF5A" stroke-width="2.4" stroke-linejoin="round" />
+                <circle cx="32" cy="35" r="7" fill="#F7A8C4" stroke="#FFF8EE" stroke-width="1.5" />
+                <path d="M32 30 Q33 34 37 35 Q33 36 32 40 Q31 36 27 35 Q31 34 32 30 Z" fill="#FFF8EE" />
+              </svg>
+            </span>
+            <span class="menu-card-title">Letter</span>
+            <span class="menu-card-desc">A note before 2026 ends</span>
+          </button>
+
+          <button type="button" class="menu-card tilt-card" data-nav="flowers">
+            <span class="menu-card-glow" aria-hidden="true"></span>
+            <span class="menu-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="46" height="46" fill="none">
+                <path d="M32 54 L22 34 M32 54 L42 34 M32 54 L32 28" stroke="#85CED1" stroke-width="2.6" stroke-linecap="round" />
+                <circle cx="32" cy="22" r="9" fill="#F7A8C4" />
+                <circle cx="22" cy="29" r="7.5" fill="#85CED1" />
+                <circle cx="42" cy="29" r="7.5" fill="#FFD3E3" />
+                <circle cx="32" cy="22" r="3.4" fill="#FFF4CF" />
+                <circle cx="22" cy="29" r="2.8" fill="#FFF4CF" />
+                <circle cx="42" cy="29" r="2.8" fill="#FFF4CF" />
+                <path d="M23 48 Q32 42 41 48" stroke="#E8C97E" stroke-width="3" stroke-linecap="round" />
+              </svg>
+            </span>
+            <span class="menu-card-title">Flowers</span>
+            <span class="menu-card-desc">Tap each bloom for a note</span>
+          </button>
+
+          <button type="button" class="menu-card tilt-card" data-nav="song">
+            <span class="menu-card-glow" aria-hidden="true"></span>
+            <span class="menu-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="46" height="46" fill="none">
+                <circle cx="32" cy="32" r="22" fill="#132438" stroke="#E8C97E" stroke-width="2.2" />
+                <circle cx="32" cy="32" r="16" stroke="#85CED1" stroke-opacity="0.55" stroke-width="1.2" />
+                <circle cx="32" cy="32" r="12" stroke="#F7A8C4" stroke-opacity="0.65" stroke-width="1.2" />
+                <circle cx="32" cy="32" r="8" fill="#F7A8C4" />
+                <circle cx="32" cy="32" r="2.6" fill="#FFF8EE" />
+              </svg>
+            </span>
+            <span class="menu-card-title">A song for you</span>
+            <span class="menu-card-desc">Something soft for tonight</span>
+          </button>
+
+          <button type="button" class="menu-card tilt-card" data-nav="wishes">
+            <span class="menu-card-glow" aria-hidden="true"></span>
+            <span class="menu-card-icon" aria-hidden="true">
+              <svg viewBox="0 0 64 64" width="46" height="46" fill="none">
+                <path d="M32 10 L35.5 22.5 L48 26 L35.5 29.5 L32 42 L28.5 29.5 L16 26 L28.5 22.5 Z" fill="#E8C97E" />
+                <path d="M48 34 L49.8 39.2 L55 41 L49.8 42.8 L48 48 L46.2 42.8 L41 41 L46.2 39.2 Z" fill="#F7A8C4" />
+                <path d="M18 39 L19.5 43.5 L24 45 L19.5 46.5 L18 51 L16.5 46.5 L12 45 L16.5 43.5 Z" fill="#85CED1" />
+                <circle cx="32" cy="26" r="3" fill="#FFF8EE" />
+              </svg>
+            </span>
+            <span class="menu-card-title">Wishes for 2027</span>
+            <span class="menu-card-desc">Written in the sky in sparks</span>
+          </button>
+        </nav>
+
+        <div class="menu-cta-row">
+          <button type="button" id="btn-celebrate" class="celebrate-btn">
+            <span class="celebrate-spark" aria-hidden="true">✦</span>
+            <span>Celebrate with me</span>
+            <span class="celebrate-spark" aria-hidden="true">✦</span>
+          </button>
+          <p class="sky-tip menu-sky-tip">Tap the sky for a firework &middot; hold to charge a bigger one</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: LETTER ==================== -->
+    <section id="screen-letter" class="screen screen--letter" aria-labelledby="letter-title" hidden>
+      <div class="screen-inner letter-inner">
+        <header class="section-header section-header--compact">
+          <p class="section-eyebrow">A quiet note</p>
+          <h2 id="letter-title" class="script-title section-title">For your 2027</h2>
+        </header>
+
+        <div class="letter-layout">
+          <article class="paper-card" aria-label="New Year letter">
+            <div class="paper-corner paper-corner--tl" aria-hidden="true">✦</div>
+            <div class="paper-corner paper-corner--tr" aria-hidden="true">2027</div>
+            <div class="paper-body">
+              <p id="letter-text" class="letter-text" aria-live="off"></p>
+              <span id="type-cursor" class="type-cursor" aria-hidden="true"></span>
+            </div>
+            <div class="paper-actions">
+              <button type="button" id="btn-skip-letter" class="pill-btn">Skip typing</button>
+              <button type="button" id="btn-replay-letter" class="pill-btn pill-btn--ghost" hidden>Replay</button>
+            </div>
+          </article>
+
+          <!-- 3 Blank Photo Frames beside the letter -->
+          <div class="photo-frames-col" id="letter-photos" aria-label="Photo frames"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: FLOWERS ==================== -->
+    <section id="screen-flowers" class="screen screen--flowers" aria-labelledby="flowers-title" hidden>
+      <div class="screen-inner flowers-inner">
+        <header class="section-header section-header--compact">
+          <p class="section-eyebrow">Tap the blooms</p>
+          <h2 id="flowers-title" class="script-title section-title">Flowers for you</h2>
+          <p class="section-subtitle" id="flowers-progress">0 of 6 notes opened</p>
+        </header>
+
+        <div class="flowers-stage">
+          <div class="flower-notes-col flower-notes-col--left" id="flower-notes-left"></div>
+
+          <div class="bouquet-wrap">
+            <div class="bouquet-glow" aria-hidden="true"></div>
+            <svg id="bouquet-svg" class="bouquet-svg" viewBox="0 0 360 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated pink and aqua flower bouquet">
+              <defs>
+                <radialGradient id="petalPink" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#FFE5EE" />
+                  <stop offset="60%" stop-color="#F7A8C4" />
+                  <stop offset="100%" stop-color="#D77498" />
+                </radialGradient>
+                <radialGradient id="petalAqua" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#E4F9FA" />
+                  <stop offset="60%" stop-color="#85CED1" />
+                  <stop offset="100%" stop-color="#4A9EA3" />
+                </radialGradient>
+                <radialGradient id="petalCream" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="65%" stop-color="#FFF2DF" />
+                  <stop offset="100%" stop-color="#E6C9A2" />
+                </radialGradient>
+                <linearGradient id="wrapCream" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#FFF9F0" />
+                  <stop offset="100%" stop-color="#EEDCC4" />
+                </linearGradient>
+                <linearGradient id="leafGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#8AC5B8" />
+                  <stop offset="100%" stop-color="#427B78" />
+                </linearGradient>
+                <linearGradient id="ribbonGold" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#F6E3B0" />
+                  <stop offset="50%" stop-color="#D4AF5A" />
+                  <stop offset="100%" stop-color="#F2D998" />
+                </linearGradient>
+              </defs>
+
+              <polygon points="105,215 180,175 255,215 215,365 145,365" fill="#F6E7D4" opacity="0.92" />
+
+              <g class="bouquet-foliage">
+                <path d="M180 330 Q175 240 120 158" fill="none" stroke="#4D8A82" stroke-width="5" stroke-linecap="round" />
+                <path d="M180 330 Q180 220 180 112" fill="none" stroke="#4D8A82" stroke-width="5.5" stroke-linecap="round" />
+                <path d="M180 330 Q185 240 242 158" fill="none" stroke="#4D8A82" stroke-width="5" stroke-linecap="round" />
+                <path d="M180 330 Q145 250 96 220" fill="none" stroke="#4D8A82" stroke-width="4.5" stroke-linecap="round" />
+                <path d="M180 330 Q215 250 264 220" fill="none" stroke="#4D8A82" stroke-width="4.5" stroke-linecap="round" />
+                <path d="M180 330 Q180 260 180 206" fill="none" stroke="#4D8A82" stroke-width="5" stroke-linecap="round" />
+
+                <path d="M132 232 Q92 204 72 170 Q114 176 138 220 Z" fill="url(#leafGrad)" />
+                <path d="M228 232 Q268 204 288 170 Q246 176 222 220 Z" fill="url(#leafGrad)" />
+                <path d="M150 200 Q120 140 132 96 Q160 132 162 192 Z" fill="url(#leafGrad)" opacity="0.88" />
+                <path d="M210 200 Q240 140 228 96 Q200 132 198 192 Z" fill="url(#leafGrad)" opacity="0.88" />
+                <path d="M155 255 Q116 248 92 260 Q122 276 158 265 Z" fill="#6BB0A6" />
+                <path d="M205 255 Q244 248 268 260 Q238 276 202 265 Z" fill="#6BB0A6" />
+
+                <g fill="#FFF8EE" opacity="0.9">
+                  <circle cx="152" cy="112" r="3.5" /><circle cx="144" cy="122" r="2.6" />
+                  <circle cx="212" cy="116" r="3.5" /><circle cx="222" cy="124" r="2.5" />
+                  <circle cx="96" cy="186" r="3.2" /><circle cx="88" cy="196" r="2.4" />
+                  <circle cx="264" cy="186" r="3.2" /><circle cx="272" cy="196" r="2.4" />
+                  <circle cx="144" cy="184" r="2.8" /><circle cx="216" cy="184" r="2.8" />
+                </g>
+              </g>
+
+              <g class="bloom bloom-1" data-flower="0" transform="translate(180, 108)" role="button" tabindex="0" aria-label="Open flower note 1">
+                <circle r="36" fill="transparent" />
+                <g class="bloom-petals">
+                  <ellipse cx="0" cy="-20" rx="14" ry="20" fill="url(#petalPink)" />
+                  <ellipse cx="19" cy="-6" rx="14" ry="20" fill="url(#petalPink)" transform="rotate(72 19 -6)" />
+                  <ellipse cx="12" cy="16" rx="14" ry="20" fill="url(#petalPink)" transform="rotate(144 12 16)" />
+                  <ellipse cx="-12" cy="16" rx="14" ry="20" fill="url(#petalPink)" transform="rotate(216 -12 16)" />
+                  <ellipse cx="-19" cy="-6" rx="14" ry="20" fill="url(#petalPink)" transform="rotate(288 -19 -6)" />
+                  <circle r="11" fill="#FFE6EF" />
+                  <circle r="7" fill="#E8C97E" />
+                  <circle cx="-2" cy="-2" r="2" fill="#FFF8EE" />
+                </g>
+                <circle class="bloom-ring" r="34" fill="none" stroke="#FFF4CF" stroke-width="2" />
+              </g>
+
+              <g class="bloom bloom-2" data-flower="1" transform="translate(114, 152)" role="button" tabindex="0" aria-label="Open flower note 2">
+                <circle r="33" fill="transparent" />
+                <g class="bloom-petals">
+                  <ellipse cx="0" cy="-17" rx="12" ry="17" fill="url(#petalAqua)" />
+                  <ellipse cx="16" cy="-5" rx="12" ry="17" fill="url(#petalAqua)" transform="rotate(72 16 -5)" />
+                  <ellipse cx="10" cy="14" rx="12" ry="17" fill="url(#petalAqua)" transform="rotate(144 10 14)" />
+                  <ellipse cx="-10" cy="14" rx="12" ry="17" fill="url(#petalAqua)" transform="rotate(216 -10 14)" />
+                  <ellipse cx="-16" cy="-5" rx="12" ry="17" fill="url(#petalAqua)" transform="rotate(288 -16 -5)" />
+                  <circle r="9" fill="#E2F9F9" />
+                  <circle r="6" fill="#E8C97E" />
+                </g>
+                <circle class="bloom-ring" r="31" fill="none" stroke="#FFF4CF" stroke-width="2" />
+              </g>
+
+              <g class="bloom bloom-3" data-flower="2" transform="translate(246, 152)" role="button" tabindex="0" aria-label="Open flower note 3">
+                <circle r="33" fill="transparent" />
+                <g class="bloom-petals">
+                  <ellipse cx="0" cy="-17" rx="12" ry="17" fill="url(#petalCream)" />
+                  <ellipse cx="16" cy="-5" rx="12" ry="17" fill="url(#petalCream)" transform="rotate(72 16 -5)" />
+                  <ellipse cx="10" cy="14" rx="12" ry="17" fill="url(#petalCream)" transform="rotate(144 10 14)" />
+                  <ellipse cx="-10" cy="14" rx="12" ry="17" fill="url(#petalCream)" transform="rotate(216 -10 14)" />
+                  <ellipse cx="-16" cy="-5" rx="12" ry="17" fill="url(#petalCream)" transform="rotate(288 -16 -5)" />
+                  <circle r="9" fill="#F7A8C4" />
+                  <circle r="5.5" fill="#FFF4CF" />
+                </g>
+                <circle class="bloom-ring" r="31" fill="none" stroke="#FFF4CF" stroke-width="2" />
+              </g>
+
+              <g class="bloom bloom-4" data-flower="3" transform="translate(180, 198)" role="button" tabindex="0" aria-label="Open flower note 4">
+                <circle r="35" fill="transparent" />
+                <g class="bloom-petals">
+                  <ellipse cx="0" cy="-19" rx="13" ry="18" fill="url(#petalAqua)" />
+                  <ellipse cx="16" cy="-9" rx="13" ry="18" fill="url(#petalAqua)" transform="rotate(60 16 -9)" />
+                  <ellipse cx="16" cy="9" rx="13" ry="18" fill="url(#petalAqua)" transform="rotate(120 16 9)" />
+                  <ellipse cx="0" cy="19" rx="13" ry="18" fill="url(#petalAqua)" transform="rotate(180 0 19)" />
+                  <ellipse cx="-16" cy="9" rx="13" ry="18" fill="url(#petalAqua)" transform="rotate(240 -16 9)" />
+                  <ellipse cx="-16" cy="-9" rx="13" ry="18" fill="url(#petalAqua)" transform="rotate(300 -16 -9)" />
+                  <circle r="11" fill="#F7A8C4" />
+                  <circle r="6" fill="#FFF4CF" />
+                </g>
+                <circle class="bloom-ring" r="33" fill="none" stroke="#FFF4CF" stroke-width="2" />
+              </g>
+
+              <g class="bloom bloom-5" data-flower="4" transform="translate(104, 224)" role="button" tabindex="0" aria-label="Open flower note 5">
+                <circle r="30" fill="transparent" />
+                <g class="bloom-petals">
+                  <ellipse cx="0" cy="-15" rx="11" ry="15" fill="url(#petalPink)" />
+                  <ellipse cx="14" cy="-5" rx="11" ry="15" fill="url(#petalPink)" transform="rotate(72 14 -5)" />
+                  <ellipse cx="9" cy="12" rx="11" ry="15" fill="url(#petalPink)" transform="rotate(144 9 12)" />
+                  <ellipse cx="-9" cy="12" rx="11" ry="15" fill="url(#petalPink)" transform="rotate(216 -9 12)" />
+                  <ellipse cx="-14" cy="-5" rx="11" ry="15" fill="url(#petalPink)" transform="rotate(288 -14 -5)" />
+                  <circle r="7.5" fill="#E8C97E" />
+                </g>
+                <circle class="bloom-ring" r="28" fill="none" stroke="#FFF4CF" stroke-width="2" />
+              </g>
+
+              <g class="bloom bloom-6" data-flower="5" transform="translate(256, 224)" role="button" tabindex="0" aria-label="Open flower note 6">
+                <circle r="30" fill="transparent" />
+                <g class="bloom-petals">
+                  <ellipse cx="0" cy="-15" rx="11" ry="15" fill="url(#petalAqua)" />
+                  <ellipse cx="14" cy="-5" rx="11" ry="15" fill="url(#petalAqua)" transform="rotate(72 14 -5)" />
+                  <ellipse cx="9" cy="12" rx="11" ry="15" fill="url(#petalAqua)" transform="rotate(144 9 12)" />
+                  <ellipse cx="-9" cy="12" rx="11" ry="15" fill="url(#petalAqua)" transform="rotate(216 -9 12)" />
+                  <ellipse cx="-14" cy="-5" rx="11" ry="15" fill="url(#petalAqua)" transform="rotate(288 -14 -5)" />
+                  <circle r="7.5" fill="#E8C97E" />
+                </g>
+                <circle class="bloom-ring" r="28" fill="none" stroke="#FFF4CF" stroke-width="2" />
+              </g>
+
+              <path d="M96 248 L180 282 L152 384 L126 380 Z" fill="url(#wrapCream)" stroke="#E3C9A6" stroke-width="1.4" />
+              <path d="M264 248 L180 282 L208 384 L234 380 Z" fill="#F2E2CE" stroke="#E3C9A6" stroke-width="1.4" />
+              <path d="M108 260 L180 288 L252 260 L216 382 L144 382 Z" fill="url(#wrapCream)" stroke="#E3C9A6" stroke-width="1.4" />
+
+              <g transform="translate(180, 316)">
+                <path d="M-4 4 Q-28 -16 -38 2 Q-28 18 -4 6 Z" fill="url(#ribbonGold)" stroke="#C39A40" stroke-width="1" />
+                <path d="M4 4 Q28 -16 38 2 Q28 18 4 6 Z" fill="url(#ribbonGold)" stroke="#C39A40" stroke-width="1" />
+                <path d="M-5 8 Q-18 32 -26 52 L-14 48 Q-8 30 0 10 Z" fill="url(#ribbonGold)" />
+                <path d="M5 8 Q18 32 26 52 L14 48 Q8 30 0 10 Z" fill="url(#ribbonGold)" />
+                <rect x="-9" y="-5" width="18" height="15" rx="6" fill="#E8C97E" stroke="#C39A40" stroke-width="1" />
+              </g>
+            </svg>
+
+            <p class="bouquet-hint">Tap any glowing flower to open a note</p>
+            <button type="button" id="btn-next-flower" class="pill-btn">Open next note</button>
+          </div>
+
+          <div class="flower-notes-col flower-notes-col--right" id="flower-notes-right"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: SONG ==================== -->
+    <section id="screen-song" class="screen screen--song" aria-labelledby="song-title" hidden>
+      <div class="screen-inner song-inner">
+        <header class="section-header section-header--compact">
+          <p class="section-eyebrow">Press play</p>
+          <h2 id="song-title" class="script-title section-title">A song for you</h2>
+        </header>
+
+        <div class="song-layout">
+          <div class="song-player-card">
+            <div class="turntable" aria-hidden="true">
+              <div class="vinyl-disc" id="vinyl-disc">
+                <div class="vinyl-grooves"></div>
+                <div class="vinyl-label">
+                  <span class="vinyl-label-year">2027</span>
+                  <span class="vinyl-label-sub" id="vinyl-title-short">For you</span>
+                </div>
+                <div class="vinyl-spindle"></div>
+              </div>
+              <div class="tonearm" id="tonearm"></div>
+            </div>
+
+            <div class="song-meta">
+              <h3 class="song-name" data-bind="songTitle">Add your song title</h3>
+              <p class="song-artist" data-bind="songArtist">Artist name</p>
+            </div>
+
+            <div class="yt-frame-wrap" id="yt-wrap"></div>
+
+            <p class="song-note" id="song-note"></p>
+          </div>
+
+          <div class="photo-strips-wrap" id="song-strips" aria-label="Photo strips"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 6: WISHES ==================== -->
+    <section id="screen-wishes" class="screen screen--wishes" aria-labelledby="wishes-title" hidden>
+      <div class="screen-inner wishes-inner">
+        <header class="section-header section-header--compact">
+          <p class="section-eyebrow">Written in sparks</p>
+          <h2 id="wishes-title" class="script-title section-title">Wishes for 2027</h2>
+          <p class="section-subtitle" id="wishes-counter">Tap the night sky to reveal a wish (0 of 6)</p>
+        </header>
+
+        <div class="wish-sky-card">
+          <div id="wish-sky" class="wish-sky" role="button" tabindex="0" aria-label="Tap the night sky to launch a firework and write a wish in sparks">
+            <p class="wish-sky-prompt" id="wish-sky-prompt">Tap the sky to light a wish ✨</p>
+            <p class="wish-sky-active" id="wish-sky-active" hidden></p>
+          </div>
+
+          <div class="wish-sky-controls">
+            <button type="button" id="btn-launch-wish" class="pill-btn">Launch a wish firework</button>
+            <button type="button" id="btn-reset-wishes" class="pill-btn pill-btn--ghost" hidden>Replay wishes</button>
+          </div>
+        </div>
+
+        <ul id="wishes-list" class="wishes-list" aria-live="polite" aria-label="Revealed wishes for 2027"></ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- Grand Finale Overlay ("Celebrate with me") -->
+  <div id="finale-overlay" class="finale-overlay" role="dialog" aria-modal="true" aria-labelledby="finale-title" hidden>
+    <div class="finale-card">
+      <p class="finale-eyebrow">✦ Cheers to 2027 ✦</p>
+      <h2 id="finale-title" class="script-title finale-title">Happy New Year, <span data-bind="herName">[HER NAME]</span>!</h2>
+      <p class="finale-sub">Here's to a kind, bright, and peaceful 2027 ahead—and to getting to know you a little more each day.</p>
+      <button type="button" id="btn-close-finale" class="pill-btn">Keep watching</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
