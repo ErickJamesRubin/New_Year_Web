@@ -17,9 +17,9 @@ const CONFIG = {
       "Hi Katelyn, Princess of Cugman, before 2026 ends, I want to thank you for the conversations, the laughs, and for letting me get to know you. I'm not rushing anything. I just hope 2027 is kind to you, and that I get to keep showing you I'm serious. Happy New Year! - {{MY_NAME}}",
     typingSpeedMs: 28,
     photos: [
-      { src: "", caption: "A favorite moment" },
-      { src: "", caption: "One to remember" },
-      { src: "", caption: "Here's to 2027" }
+      { src: "assets/a449bddb-e325-4434-8ff8-3d0a8599f2fe.jpg", caption: "That smile that makes any day better" },
+      { src: "assets/c19a54fd-b980-48b4-8aca-e71b321131f3.jpg", caption: "Pretty without even trying" },
+      { src: "assets/eb84964e-d672-4f63-9f96-0c71fb873a9f.jpg", caption: "Eyes I could never get tired of" }
     ]
   },
 
@@ -40,8 +40,8 @@ const CONFIG = {
     note:
       "This song reminds me of how glad I am that I got to know you.",
     photoStrips: [
-      { src: "", label: "Night sky" },
-      { src: "", label: "Good memories" }
+      { src: "assets/6fb1d0e1-fb0c-4d1b-b094-233cc91e6b6a.jpg", label: "Even the view had competition" },
+      { src: "assets/6e055683-6396-4ee4-b1ec-b76c941dd572.jpg", label: "Four frames, all lovely" }
     ]
   },
 
@@ -50,53 +50,53 @@ const CONFIG = {
   wishes: [
     {
       text: "May 2027 bring you gentle mornings, peaceful nights, and fewer heavy days.",
-      photo: "",
-      caption: "Wish 1"
+      photo: "assets/a449bddb-e325-4434-8ff8-3d0a8599f2fe.jpg",
+      caption: "Your sweetest smile"
     },
     {
       text: "I hope every quiet goal you've been working toward starts blooming this year.",
-      photo: "",
-      caption: "Wish 2"
+      photo: "assets/e1.jpg",
+      caption: "Simply beautiful"
     },
     {
       text: "May you always be surrounded by people who appreciate your warmth and kindness.",
-      photo: "",
-      caption: "Wish 3"
+      photo: "assets/c19a54fd-b980-48b4-8aca-e71b321131f3.jpg",
+      caption: "Calm and lovely"
     },
     {
       text: "Wishing you good health, calm energy, and plenty of unexpected little wins.",
-      photo: "",
-      caption: "Wish 4"
+      photo: "assets/e2.jpg",
+      caption: "Soft eyes, warm heart"
     },
     {
       text: "I hope we get to share more honest conversations and easy laughs this year.",
-      photo: "",
-      caption: "Wish 5"
+      photo: "assets/6fb1d0e1-fb0c-4d1b-b094-233cc91e6b6a.jpg",
+      caption: "Prettier than the scenery"
     },
     {
       text: "Whenever you're ready, I'd be glad to keep showing you how sincere I am.",
-      photo: "",
-      caption: "Wish 6"
+      photo: "assets/e3.jpg",
+      caption: "Effortlessly charming"
     },
     {
       text: "May 2027 give you plenty of reasons to smile, even on ordinary days.",
-      photo: "",
-      caption: "Wish 7"
+      photo: "assets/eb84964e-d672-4f63-9f96-0c71fb873a9f.jpg",
+      caption: "My favorite kind of cute"
     },
     {
       text: "I hope you always find calm in the busy moments and rest whenever you need it.",
-      photo: "",
-      caption: "Wish 8"
+      photo: "assets/e4.jpg",
+      caption: "Even your pout is adorable"
     },
     {
       text: "Here's to cheering for your dreams from right where I am, no rush and no pressure.",
-      photo: "",
-      caption: "Wish 9"
+      photo: "assets/c19a54fd-b980-48b4-8aca-e71b321131f3.jpg",
+      caption: "A little piece of sunshine"
     },
     {
       text: "May this new year treat you kindly and bring you moments worth remembering.",
-      photo: "",
-      caption: "Wish 10"
+      photo: "assets/a449bddb-e325-4434-8ff8-3d0a8599f2fe.jpg",
+      caption: "Still my favorite view"
     }
   ]
 };

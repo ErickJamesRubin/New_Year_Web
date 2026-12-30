@@ -1372,8 +1372,19 @@ body[data-screen="song"] .sky-scrim {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center center;
   display: block;
 }
+
+.photo-slot img[src$="a449bddb-e325-4434-8ff8-3d0a8599f2fe.jpg"] { object-position: 52% 20%; }
+.photo-slot img[src$="c19a54fd-b980-48b4-8aca-e71b321131f3.jpg"] { object-position: 50% 34%; }
+.photo-slot img[src$="eb84964e-d672-4f63-9f96-0c71fb873a9f.jpg"] { object-position: 82% 22%; }
+.photo-slot img[src$="6fb1d0e1-fb0c-4d1b-b094-233cc91e6b6a.jpg"] { object-position: 52% 58%; }
+.photo-slot img[src$="6e055683-6396-4ee4-b1ec-b76c941dd572.jpg"] { object-position: 50% 50%; }
+.photo-slot img[src$="e1.jpg"] { object-position: 50% 35%; }
+.photo-slot img[src$="e2.jpg"] { object-position: 50% 35%; }
+.photo-slot img[src$="e3.jpg"] { object-position: 50% 25%; }
+.photo-slot img[src$="e4.jpg"] { object-position: 50% 45%; }
 
 .photo-slot.has-photo {
   border-style: solid;
@@ -2082,7 +2093,7 @@ body[data-screen="song"] .sky-scrim {
 
 .photo-strip .photo-slot {
   width: 100%;
-  aspect-ratio: 3 / 5;
+  aspect-ratio: 4 / 5;
 }
 
 .photo-strip-footer {
@@ -2213,7 +2224,7 @@ body[data-screen="song"] .sky-scrim {
   width: 98px;
   margin: 0;
   background: rgba(255, 248, 238, 0.96);
-  padding: 6px 6px 14px;
+  padding: 6px 6px 10px;
   border-radius: 5px;
   border: 1px solid rgba(212, 175, 90, 0.45);
   box-shadow: 0 10px 22px rgba(4, 10, 20, 0.38);
@@ -2248,12 +2259,9 @@ body[data-screen="song"] .sky-scrim {
   margin: 5px 0 0;
   text-align: center;
   font-family: var(--font-hand);
-  font-size: 0.8rem;
-  line-height: 1;
+  font-size: 0.78rem;
+  line-height: 1.15;
   color: var(--ink-soft);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .wish-item-body {
