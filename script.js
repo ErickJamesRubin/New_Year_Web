@@ -5,8 +5,8 @@
    - Paste only the YouTube Video ID for youtubeId (e.g. "jfKfPfyJRdk")
    ===================================================================== */
 const CONFIG = {
-  herName: "[HER NAME]",
-  myName: "[MY NAME]",
+  herName: "Princess",
+  myName: "Erick",
 
   // Sound effects start ON by default
   soundEnabledByDefault: true,
@@ -14,7 +14,7 @@ const CONFIG = {
   letter: {
     // Use {{HER_NAME}} and {{MY_NAME}} tokens or write names directly
     text:
-      "Hi {{HER_NAME}}, before 2026 ends, I want to thank you for the conversations, the laughs, and for letting me get to know you. I'm not rushing anything. I just hope 2027 is kind to you, and that I get to keep showing you I'm serious. Happy New Year! - {{MY_NAME}}",
+      "Hi Katelyn, Princess of Cugman, before 2026 ends, I want to thank you for the conversations, the laughs, and for letting me get to know you. I'm not rushing anything. I just hope 2027 is kind to you, and that I get to keep showing you I'm serious. Happy New Year! - {{MY_NAME}}",
     typingSpeedMs: 28,
     photos: [
       { src: "", caption: "A favorite moment" },
@@ -25,34 +25,79 @@ const CONFIG = {
 
   // 6 short notes revealed one by one when tapping the bouquet flowers
   flowers: [
-    "I still smile whenever I notice a new message from you.",
+    "I still smile whenever I see a message from you, Princess.",
     "Thank you for being easy to talk to, even on busy days.",
-    "Your laugh genuinely makes my whole day feel lighter.",
-    "No pressure, no rush—I just really value getting to know you.",
-    "Pink and aqua for you, because even the little details matter.",
-    "I'd really like to keep earning your trust as 2027 unfolds."
+    "Your laugh makes my whole day feel lighter, Shizuka.",
+    "No pressure, Bes. I just really value getting to know you.",
+    "Pink for you, because even the little things about you matter to me.",
+    "I'd really like to keep earning your trust this 2027."
   ],
 
   song: {
-    title: "Add your song title",
-    artist: "Artist name",
-    youtubeId: "", // Example: "jfKfPfyJRdk" (leave empty for placeholder)
+    title: "Enchanted",
+    artist: "Taylor Swift",
+    youtubeId: "uyupd2PXbSQ",
     note:
-      "This song made me think of you—quiet, warm, and easy to listen to. Whenever you want to unwind, I hope it brings a small smile.",
+      "This song reminds me of how glad I am that I got to know you.",
     photoStrips: [
       { src: "", label: "Night sky" },
       { src: "", label: "Good memories" }
     ]
   },
 
-  // Revealed one at a time in sparks across the night sky
+  // 10 wishes revealed one at a time in sparks across the night sky
+  // Set `photo` to a relative path inside /assets (e.g. "assets/wish1.jpg"), or leave "" for "Add photo"
   wishes: [
-    "May 2027 bring you gentle mornings, peaceful nights, and fewer heavy days.",
-    "I hope every quiet goal you've been working toward starts blooming this year.",
-    "May you always be surrounded by people who appreciate your warmth and kindness.",
-    "Wishing you good health, calm energy, and plenty of unexpected little wins.",
-    "I hope we get to share more honest conversations and easy laughs this year.",
-    "Whenever you're ready, I'd be glad to keep showing you how sincere I am."
+    {
+      text: "May 2027 bring you gentle mornings, peaceful nights, and fewer heavy days.",
+      photo: "",
+      caption: "Wish 1"
+    },
+    {
+      text: "I hope every quiet goal you've been working toward starts blooming this year.",
+      photo: "",
+      caption: "Wish 2"
+    },
+    {
+      text: "May you always be surrounded by people who appreciate your warmth and kindness.",
+      photo: "",
+      caption: "Wish 3"
+    },
+    {
+      text: "Wishing you good health, calm energy, and plenty of unexpected little wins.",
+      photo: "",
+      caption: "Wish 4"
+    },
+    {
+      text: "I hope we get to share more honest conversations and easy laughs this year.",
+      photo: "",
+      caption: "Wish 5"
+    },
+    {
+      text: "Whenever you're ready, I'd be glad to keep showing you how sincere I am.",
+      photo: "",
+      caption: "Wish 6"
+    },
+    {
+      text: "May 2027 give you plenty of reasons to smile, even on ordinary days.",
+      photo: "",
+      caption: "Wish 7"
+    },
+    {
+      text: "I hope you always find calm in the busy moments and rest whenever you need it.",
+      photo: "",
+      caption: "Wish 8"
+    },
+    {
+      text: "Here's to cheering for your dreams from right where I am, no rush and no pressure.",
+      photo: "",
+      caption: "Wish 9"
+    },
+    {
+      text: "May this new year treat you kindly and bring you moments worth remembering.",
+      photo: "",
+      caption: "Wish 10"
+    }
   ]
 };
 
@@ -142,7 +187,7 @@ function createPhotoSlot(src, alt) {
    AUDIO ENGINE (Web Audio API — booms, whistles, crackles, cheers)
    On by default (persisted in localStorage); unlocked on Tap to begin.
    Master gain guarantees instant mute across all playing & finale sounds.
-   SFX gain ducks smoothly while the YouTube song plays.
+   SFX gain pauses fireworks sounds while on the song screen.
    ===================================================================== */
 const SOUND_STORAGE_KEY = "nye2027_sound_enabled";
 
@@ -189,7 +234,7 @@ const AudioFX = {
   },
 
   canPlay() {
-    return this.enabled && !document.hidden && Boolean(this.ctx);
+    return this.enabled && !this.songPlaying && !document.hidden && Boolean(this.ctx);
   },
 
   ensure() {
@@ -197,9 +242,9 @@ const AudioFX = {
     if (!this.ctx && AC) {
       this.ctx = new AC();
 
-      // Routing: sources -> sfxGain (YouTube ducking) -> masterGain (instant mute) -> compressor -> destination
+      // Routing: sources -> sfxGain (paused on song screen) -> masterGain (instant mute) -> compressor -> destination
       this.sfxGain = this.ctx.createGain();
-      this.sfxGain.gain.setValueAtTime(this.songPlaying ? this.DUCK_VOLUME : 1.0, this.ctx.currentTime);
+      this.sfxGain.gain.setValueAtTime(this.songPlaying ? 0 : 1.0, this.ctx.currentTime);
 
       this.masterGain = this.ctx.createGain();
       const targetMaster = this.enabled && !document.hidden ? this.MASTER_VOLUME : 0;
@@ -275,7 +320,7 @@ const AudioFX = {
     if (!this.ctx || !this.masterGain || !this.sfxGain) return;
     const now = this.ctx.currentTime;
     const targetMaster = this.enabled && !document.hidden ? this.MASTER_VOLUME : 0;
-    const targetSfx = this.songPlaying ? this.DUCK_VOLUME : 1.0;
+    const targetSfx = this.songPlaying ? 0 : 1.0;
 
     this.masterGain.gain.cancelScheduledValues(now);
     if (targetMaster === 0 || instant) {
@@ -285,10 +330,10 @@ const AudioFX = {
     }
 
     this.sfxGain.gain.cancelScheduledValues(now);
-    if (instant) {
+    if (targetSfx === 0 || instant) {
       this.sfxGain.gain.setValueAtTime(targetSfx, now);
     } else {
-      this.sfxGain.gain.setTargetAtTime(targetSfx, now, this.songPlaying ? 0.12 : 0.25);
+      this.sfxGain.gain.setTargetAtTime(targetSfx, now, 0.25);
     }
   },
 
@@ -298,9 +343,9 @@ const AudioFX = {
 
     if (this.enabled) {
       if (this.hasBegun && !document.hidden) {
-        this.ensure();
+        this.unlock();
       } else if (this.ctx && !document.hidden && (this.ctx.state === "suspended" || this.ctx.state === "interrupted")) {
-        this.ensure();
+        this.unlock();
       }
       this.applyGainState(true);
     } else {
@@ -316,14 +361,13 @@ const AudioFX = {
     if (this.songPlaying === next) return;
     this.songPlaying = next;
     this.quietMode = next;
-    this.applyGainState(false);
+    this.applyGainState(next);
   },
 
   onVisibilityChange(forceHide = false) {
     const hidden = forceHide || document.hidden;
     if (hidden) {
-      // Immediately silence & suspend all audio and pause the YouTube song
-      pauseYouTubeSong();
+      // Immediately silence & suspend fireworks audio when page is hidden
       if (this.ctx && this.masterGain) {
         const now = this.ctx.currentTime;
         this.masterGain.gain.cancelScheduledValues(now);
@@ -547,11 +591,18 @@ const World = {
   isMobile: false,
   maxParticles: 460,
 
-  // Offscreen cached layers
+  // Offscreen cached layers & static background gradients
   skylineCanvas: null,
   skylineCtx: null,
   skylineReflectCanvas: null,
   skylineReflectCtx: null,
+  cachedSkyGrad: null,
+  cachedGlowA: null,
+  cachedGlowP: null,
+  cachedWaterGrad: null,
+  _lastResizeW: 0,
+  _lastResizeH: 0,
+  _resizeRaf: null,
 
   // Scene data
   stars: [],
@@ -559,6 +610,7 @@ const World = {
   blinkingWindows: [],
   beacons: [],
   crowd: [],
+  lanternReflections: [],
 
   // Dynamic entities
   rockets: [],
@@ -566,6 +618,8 @@ const World = {
   sparkTexts: [],
   flashes: [],
   petals: [],
+  roseBursts: [],
+  petalShowerTimer: 0,
   sparklerSparks: [],
 
   // Parallax & hold-to-charge state
@@ -596,8 +650,13 @@ const World = {
     this.skylineReflectCanvas = document.createElement("canvas");
     this.skylineReflectCtx = this.skylineReflectCanvas.getContext("2d");
 
-    this.resize();
-    window.addEventListener("resize", () => this.resize(), { passive: true });
+    this.resize(true);
+    window.addEventListener("resize", () => this.scheduleResize(false), { passive: true });
+    window.addEventListener("orientationchange", () => this.scheduleResize(true), { passive: true });
+    window.addEventListener("pageshow", () => this.scheduleResize(true), { passive: true });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", () => this.scheduleResize(true), { passive: true });
+    }
     document.addEventListener("visibilitychange", () => this.onVisibilityChange());
     window.addEventListener("pointermove", (e) => {
       this.targetParallaxX = (e.clientX / Math.max(1, this.width) - 0.5) * 2;
@@ -607,26 +666,109 @@ const World = {
     this.startLoop();
   },
 
-  resize() {
-    this.width = window.innerWidth;
-    this.height = window.innerHeight;
-    this.isMobile = this.width < 680;
-    this.dpr = Math.min(window.devicePixelRatio || 1, this.isMobile ? 1.5 : 2);
+  scheduleResize(force = false) {
+    if (this._resizeRaf) cancelAnimationFrame(this._resizeRaf);
+    this._resizeRaf = requestAnimationFrame(() => {
+      this._resizeRaf = null;
+      this.resize(force);
+    });
+  },
+
+  getViewportSize() {
+    if (this.canvas) {
+      const rect = this.canvas.getBoundingClientRect();
+      if (rect.width >= 1 && rect.height >= 1) {
+        return {
+          w: Math.max(1, Math.round(rect.width)),
+          h: Math.max(1, Math.round(rect.height))
+        };
+      }
+    }
+    return {
+      w: Math.max(1, Math.round(document.documentElement.clientWidth || window.innerWidth || 0)),
+      h: Math.max(1, Math.round(document.documentElement.clientHeight || window.innerHeight || 0))
+    };
+  },
+
+  resize(force = false) {
+    const { w: newW, h: newH } = this.getViewportSize();
+    if (newW < 1 || newH < 1) return;
+
+    const wasMobile = this.isMobile;
+    const nextMobile = newW < 680;
+    const nextDpr = Math.min(window.devicePixelRatio || 1, nextMobile ? 1.5 : 2);
+
+    // On mobile (iOS Safari), ignore minor height-only resizes caused by the address bar hiding/showing
+    if (
+      !force &&
+      nextMobile &&
+      wasMobile &&
+      newW === this._lastResizeW &&
+      nextDpr === this.dpr &&
+      Math.abs(newH - this._lastResizeH) < 120
+    ) {
+      return;
+    }
+
+    this._lastResizeW = newW;
+    this._lastResizeH = newH;
+    this.width = newW;
+    this.height = newH;
+    this.isMobile = nextMobile;
+    this.dpr = nextDpr;
     this.maxParticles = this.isMobile ? 250 : 460;
 
-    this.canvas.width = Math.floor(this.width * this.dpr);
-    this.canvas.height = Math.floor(this.height * this.dpr);
+    this.canvas.width = Math.max(1, Math.ceil(this.width * this.dpr));
+    this.canvas.height = Math.max(1, Math.ceil(this.height * this.dpr));
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.ctx.globalAlpha = 1;
+    this.ctx.globalCompositeOperation = "source-over";
+    this.ctx.shadowBlur = 0;
+    this.ctx.shadowColor = "transparent";
 
     // Horizon & water placement tuned for phones & widescreens
     this.horizonY = this.height * (this.isMobile ? 0.78 : 0.77);
     this.waterY = this.height * (this.isMobile ? 0.85 : 0.835);
 
+    this.buildStaticGradients();
     this.buildStars();
     this.buildClouds();
     this.buildSkylineCache();
     this.buildCrowd();
     this.seedPetals();
+  },
+
+  buildStaticGradients() {
+    const ctx = this.ctx;
+    const w = this.width;
+    const h = this.height;
+
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, this.waterY);
+    skyGrad.addColorStop(0.0, "#060D1A");
+    skyGrad.addColorStop(0.32, "#0C1D35");
+    skyGrad.addColorStop(0.62, "#1C445D");
+    skyGrad.addColorStop(0.84, "rgba(133, 206, 209, 0.72)");
+    skyGrad.addColorStop(0.95, "rgba(214, 166, 198, 0.85)");
+    skyGrad.addColorStop(1.0, "#F7A8C4");
+    this.cachedSkyGrad = skyGrad;
+
+    const glowA = ctx.createRadialGradient(w * 0.25, this.horizonY, 10, w * 0.25, this.horizonY, w * 0.56);
+    glowA.addColorStop(0, "rgba(133, 206, 209, 0.36)");
+    glowA.addColorStop(0.55, "rgba(133, 206, 209, 0.12)");
+    glowA.addColorStop(1, "rgba(133, 206, 209, 0)");
+    this.cachedGlowA = glowA;
+
+    const glowP = ctx.createRadialGradient(w * 0.76, this.horizonY, 10, w * 0.76, this.horizonY, w * 0.56);
+    glowP.addColorStop(0, "rgba(247, 168, 196, 0.36)");
+    glowP.addColorStop(0.55, "rgba(247, 168, 196, 0.12)");
+    glowP.addColorStop(1, "rgba(247, 168, 196, 0)");
+    this.cachedGlowP = glowP;
+
+    const wGrad = ctx.createLinearGradient(0, this.waterY, 0, h);
+    wGrad.addColorStop(0, "#1C3550");
+    wGrad.addColorStop(0.28, "#102238");
+    wGrad.addColorStop(1, "#050B16");
+    this.cachedWaterGrad = wGrad;
   },
 
   buildStars() {
@@ -679,8 +821,8 @@ const World = {
 
   /* Pre-render 3 depth layers of detailed skyline buildings + reflection */
   buildSkylineCache() {
-    const w = this.width;
-    const h = this.height;
+    const w = Math.max(1, Math.ceil(this.width));
+    const h = Math.max(1, Math.ceil(this.height));
     const skylineTop = Math.floor(this.horizonY - Math.min(260, h * 0.36));
     const skylineH = Math.max(120, Math.ceil(this.waterY - skylineTop + 2));
 
@@ -688,6 +830,11 @@ const World = {
     this.skylineCanvas.width = w;
     this.skylineCanvas.height = skylineH;
     const sctx = this.skylineCtx;
+    sctx.setTransform(1, 0, 0, 1, 0, 0);
+    sctx.globalAlpha = 1;
+    sctx.globalCompositeOperation = "source-over";
+    sctx.shadowBlur = 0;
+    sctx.shadowColor = "transparent";
     sctx.clearRect(0, 0, w, skylineH);
 
     this.blinkingWindows = [];
@@ -859,6 +1006,11 @@ const World = {
     this.skylineReflectCanvas.width = w;
     this.skylineReflectCanvas.height = Math.max(40, Math.ceil(h - this.waterY));
     const rctx = this.skylineReflectCtx;
+    rctx.setTransform(1, 0, 0, 1, 0, 0);
+    rctx.globalAlpha = 1;
+    rctx.globalCompositeOperation = "source-over";
+    rctx.shadowBlur = 0;
+    rctx.shadowColor = "transparent";
     rctx.clearRect(0, 0, w, this.skylineReflectCanvas.height);
     rctx.save();
     rctx.scale(1, -0.52);
@@ -908,6 +1060,7 @@ const World = {
   seedPetals() {
     const rand = mulberry32(5511);
     const count = this.isMobile ? 16 : 26;
+    const roseShades = ["#F7A8C4", "#F48FB1", "#FFD1E2", "#E86F96", "#FFE4EE", "#EC9CB8"];
     this.petals = [];
     for (let i = 0; i < count; i++) {
       this.petals.push({
@@ -918,8 +1071,104 @@ const World = {
         rot: rand() * Math.PI * 2,
         vrot: (rand() - 0.5) * 1.8,
         size: 5 + rand() * 5,
-        color: i % 3 === 0 ? PALETTE.pink : i % 3 === 1 ? PALETTE.aquaSoft : PALETTE.cream,
-        alpha: 0.45 + rand() * 0.35
+        color: roseShades[i % roseShades.length],
+        alpha: 0.48 + rand() * 0.36
+      });
+    }
+  },
+
+  burstRoseRelease(cx, cy) {
+    if (prefersReducedMotion) return;
+    const maxBursts = this.isMobile ? 95 : 170;
+    const roseShades = ["#FFE0EC", "#F9B3CD", "#F27FA8", "#DC5985", "#FFD0E2", "#FFF0F6"];
+    const petalCount = this.isMobile ? 12 : 18;
+    const heartCount = this.isMobile ? 6 : 9;
+
+    for (let i = 0; i < petalCount; i++) {
+      if (this.roseBursts.length >= maxBursts) this.roseBursts.shift();
+      const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.65;
+      const spd = 48 + Math.random() * 96;
+      this.roseBursts.push({
+        kind: "petal",
+        x: cx + (Math.random() - 0.5) * 16,
+        y: cy + (Math.random() - 0.5) * 14,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd - 14,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 4.2,
+        size: 5.5 + Math.random() * 5,
+        color: roseShades[i % roseShades.length],
+        age: 0,
+        life: 1.9 + Math.random() * 1.0,
+        gravity: 48,
+        swayPhase: Math.random() * Math.PI * 2
+      });
+    }
+
+    for (let i = 0; i < heartCount; i++) {
+      if (this.roseBursts.length >= maxBursts) this.roseBursts.shift();
+      this.roseBursts.push({
+        kind: "heart",
+        x: cx + (Math.random() - 0.5) * 24,
+        y: cy + (Math.random() - 0.5) * 12,
+        vx: (Math.random() - 0.5) * 44,
+        vy: -(48 + Math.random() * 52),
+        rot: (Math.random() - 0.5) * 0.35,
+        vrot: (Math.random() - 0.5) * 0.6,
+        size: 6.5 + Math.random() * 4.5,
+        color: i % 2 === 0 ? "#FF9EC0" : "#FFD4E5",
+        age: 0,
+        life: 1.55 + Math.random() * 0.7,
+        gravity: -16,
+        swayPhase: Math.random() * Math.PI * 2
+      });
+    }
+
+    // Soft sparkle dust around the bloom
+    const sparkCount = this.isMobile ? 10 : 16;
+    for (let i = 0; i < sparkCount; i++) {
+      const a = (Math.PI * 2 * i) / sparkCount + (Math.random() - 0.5) * 0.3;
+      const spd = 28 + Math.random() * 58;
+      this.addParticle({
+        x: cx,
+        y: cy,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 8,
+        size: 1.6 + Math.random() * 1.3,
+        color: i % 3 === 0 ? PALETTE.goldHot : i % 2 === 0 ? PALETTE.pinkSoft : "#FFFFFF",
+        age: 0,
+        life: 0.75 + Math.random() * 0.45,
+        gravity: 16,
+        drag: 0.94,
+        flicker: true,
+        tail: []
+      });
+    }
+  },
+
+  triggerPetalShower(durationSec = 6.5) {
+    if (prefersReducedMotion) return;
+    this.petalShowerTimer = Math.max(this.petalShowerTimer, durationSec);
+    const maxBursts = this.isMobile ? 110 : 210;
+    const roseShades = ["#FFE3EE", "#F9B2CC", "#F381A9", "#DB5B86", "#FFC9DC", "#FFF2F7"];
+    const burst = this.isMobile ? 28 : 48;
+    for (let i = 0; i < burst; i++) {
+      if (this.roseBursts.length >= maxBursts) this.roseBursts.shift();
+      const isHeart = i % 5 === 0;
+      this.roseBursts.push({
+        kind: isHeart ? "heart" : "petal",
+        x: Math.random() * this.width,
+        y: -18 - Math.random() * this.height * 0.25,
+        vx: (Math.random() - 0.5) * 32,
+        vy: isHeart ? 42 + Math.random() * 34 : 58 + Math.random() * 54,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * (isHeart ? 1.2 : 3.2),
+        size: isHeart ? 6.5 + Math.random() * 4.5 : 5.5 + Math.random() * 5.5,
+        color: roseShades[i % roseShades.length],
+        age: 0,
+        life: 3.6 + Math.random() * 2.0,
+        gravity: isHeart ? 6 : 14,
+        swayPhase: Math.random() * Math.PI * 2
       });
     }
   },
@@ -1376,6 +1625,47 @@ const World = {
       }
     }
 
+    // Continuous petal shower refill (when all 6 roses are opened)
+    if (this.petalShowerTimer > 0 && !prefersReducedMotion) {
+      this.petalShowerTimer -= dt;
+      const maxBursts = this.isMobile ? 110 : 210;
+      const spawnChance = this.isMobile ? 0.35 : 0.62;
+      if (Math.random() < spawnChance && this.roseBursts.length < maxBursts) {
+        const roseShades = ["#FFE3EE", "#F9B2CC", "#F381A9", "#DB5B86", "#FFC9DC", "#FFF2F7"];
+        const isHeart = Math.random() < 0.2;
+        this.roseBursts.push({
+          kind: isHeart ? "heart" : "petal",
+          x: Math.random() * this.width,
+          y: -16,
+          vx: (Math.random() - 0.5) * 30,
+          vy: 48 + Math.random() * 52,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * (isHeart ? 1.1 : 3.0),
+          size: isHeart ? 6.5 + Math.random() * 4.5 : 5.5 + Math.random() * 5.2,
+          color: roseShades[Math.floor(Math.random() * roseShades.length)],
+          age: 0,
+          life: 3.4 + Math.random() * 1.8,
+          gravity: isHeart ? 6 : 12,
+          swayPhase: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    // Update interactive rose petals & floating hearts
+    for (let i = this.roseBursts.length - 1; i >= 0; i--) {
+      const b = this.roseBursts[i];
+      b.age += dt;
+      if (b.age >= b.life || b.y > this.height + 36) {
+        this.roseBursts.splice(i, 1);
+        continue;
+      }
+      b.vx *= Math.pow(0.985, dt * 60);
+      b.vy += b.gravity * dt;
+      b.x += (b.vx + Math.sin(this.elapsed * 2.6 + b.swayPhase) * 18) * dt;
+      b.y += b.vy * dt;
+      b.rot += b.vrot * dt;
+    }
+
     // Update handheld sparkler embers
     for (let i = this.sparklerSparks.length - 1; i >= 0; i--) {
       const s = this.sparklerSparks[i];
@@ -1391,34 +1681,50 @@ const World = {
   },
 
   render() {
+    // Recover automatically if zoom/DPR/size changed without a resize event or cache is missing
+    const vp = this.getViewportSize();
+    const liveMobile = vp.w < 680;
+    const liveDpr = Math.min(window.devicePixelRatio || 1, liveMobile ? 1.5 : 2);
+    const expectedCw = Math.max(1, Math.ceil(vp.w * liveDpr));
+    const expectedCh = Math.max(1, Math.ceil(vp.h * liveDpr));
+    const heightDrifted = liveMobile ? Math.abs(vp.h - this.height) >= 120 : Math.abs(vp.h - this.height) > 1;
+    if (
+      !this.cachedSkyGrad ||
+      !this.cachedWaterGrad ||
+      !this.skylineCanvas ||
+      this.skylineCanvas.width < 1 ||
+      this.skylineCanvas.height < 1 ||
+      liveDpr !== this.dpr ||
+      Math.abs(vp.w - this.width) > 1 ||
+      heightDrifted ||
+      this.canvas.width !== expectedCw ||
+      (!liveMobile && this.canvas.height !== expectedCh)
+    ) {
+      this.resize(true);
+    }
+
     const ctx = this.ctx;
     const w = this.width;
     const h = this.height;
 
+    // Reset transform and drawing state defensively every frame
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#060D1A";
+    ctx.clearRect(0, 0, w, h);
+
     // 1. Night Sky Gradient (deep navy -> aqua & pink horizon glow)
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, this.waterY);
-    skyGrad.addColorStop(0.0, "#060D1A");
-    skyGrad.addColorStop(0.32, "#0C1D35");
-    skyGrad.addColorStop(0.62, "#1C445D");
-    skyGrad.addColorStop(0.84, "rgba(133, 206, 209, 0.72)");
-    skyGrad.addColorStop(0.95, "rgba(214, 166, 198, 0.85)");
-    skyGrad.addColorStop(1.0, "#F7A8C4");
-    ctx.fillStyle = skyGrad;
+    ctx.fillStyle = this.cachedSkyGrad;
     ctx.fillRect(0, 0, w, this.waterY + 2);
 
     // Horizon radial aqua/pink ambient pools (full-sky rect so gradients never clip horizontally)
-    const glowA = ctx.createRadialGradient(w * 0.25, this.horizonY, 10, w * 0.25, this.horizonY, w * 0.56);
-    glowA.addColorStop(0, "rgba(133, 206, 209, 0.36)");
-    glowA.addColorStop(0.55, "rgba(133, 206, 209, 0.12)");
-    glowA.addColorStop(1, "rgba(133, 206, 209, 0)");
-    ctx.fillStyle = glowA;
+    ctx.fillStyle = this.cachedGlowA;
     ctx.fillRect(0, 0, w, this.waterY);
 
-    const glowP = ctx.createRadialGradient(w * 0.76, this.horizonY, 10, w * 0.76, this.horizonY, w * 0.56);
-    glowP.addColorStop(0, "rgba(247, 168, 196, 0.36)");
-    glowP.addColorStop(0.55, "rgba(247, 168, 196, 0.12)");
-    glowP.addColorStop(1, "rgba(247, 168, 196, 0)");
-    ctx.fillStyle = glowP;
+    ctx.fillStyle = this.cachedGlowP;
     ctx.fillRect(0, 0, w, this.waterY);
 
     // 2. Twinkling Stars (with subtle parallax)
@@ -1514,7 +1820,11 @@ const World = {
     this.renderFireworks(ctx);
 
     // 7. Pre-rendered 3-Layer City Skyline
-    ctx.drawImage(this.skylineCanvas, 0, this.skylineOffsetY);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = "transparent";
+    ctx.drawImage(this.skylineCanvas, 0, this.skylineOffsetY, w, this.skylineCanvas.height);
 
     // Subtle light wash over skyline rim when fireworks burst (feathered top so no hard seam)
     if (this.flashes.length > 0) {
@@ -1556,10 +1866,17 @@ const World = {
     // 9. Natural Human Crowd Silhouettes + Live Sparklers
     this.renderCrowd(ctx);
 
-    // 10. Drifting Flower Petals (when on Flowers screen)
-    if (this.petalsEnabled) {
+    // 10. Drifting Flower Petals + Interactive Rose Petals & Hearts
+    if (this.petalsEnabled || this.roseBursts.length > 0) {
       this.renderPetals(ctx);
     }
+
+    // Ensure clean state after each frame
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#060D1A";
 
     // 11. Hold-to-charge ring indicator
     if (this.charge) {
@@ -1652,15 +1969,11 @@ const World = {
     const wy = this.waterY;
     const waterH = h - wy;
 
-    const wGrad = ctx.createLinearGradient(0, wy, 0, h);
-    wGrad.addColorStop(0, "#1C3550");
-    wGrad.addColorStop(0.28, "#102238");
-    wGrad.addColorStop(1, "#050B16");
-    ctx.fillStyle = wGrad;
+    ctx.fillStyle = this.cachedWaterGrad;
     ctx.fillRect(0, wy, w, waterH);
 
     // Flipped skyline reflection
-    ctx.drawImage(this.skylineReflectCanvas, 0, wy);
+    ctx.drawImage(this.skylineReflectCanvas, 0, wy, w, this.skylineReflectCanvas.height);
 
     // Shimmering moon reflection path
     ctx.save();
@@ -1684,6 +1997,32 @@ const World = {
       ctx.fillRect(rx - f.radius * 0.6, wy, f.radius * 1.2, waterH);
     }
 
+    // Soft shimmering lantern reflections on the water during the envelope transition
+    if (this.lanternReflections.length > 0) {
+      for (let i = 0; i < this.lanternReflections.length; i++) {
+        const lr = this.lanternReflections[i];
+        if (lr.alpha <= 0.01) continue;
+        const heightAboveWater = Math.max(0, wy - lr.y);
+        const distFade = Math.max(0, 1 - heightAboveWater / Math.max(1, h * 0.92));
+        const reflAlpha = lr.alpha * (0.28 + 0.72 * distFade);
+        if (reflAlpha <= 0.01) continue;
+        const colW = lr.size * (0.62 + lr.depth * 0.5);
+        const startY = wy + 3;
+        const endY = Math.min(h - 4, wy + waterH * (0.48 + distFade * 0.52));
+        for (let ry = startY; ry < endY; ry += 5) {
+          const rd = (ry - wy) / Math.max(1, endY - wy);
+          const wobble = Math.sin(this.elapsed * 2.8 + ry * 0.24 + lr.phase) * (2.5 + rd * 5);
+          const rw = colW * (0.62 + rd * 0.78);
+          const edgeFade = Math.min(1, rd * 5);
+          const segAlpha = reflAlpha * edgeFade * (1 - rd * 0.82) * 0.36;
+          ctx.fillStyle = rgba(lr.color, segAlpha);
+          ctx.fillRect(lr.x + wobble - rw / 2, ry, rw, 2.2);
+          ctx.fillStyle = rgba(lr.color, segAlpha * 0.48);
+          ctx.fillRect(lr.x + wobble - rw * 0.82, ry + 1.5, rw * 1.64, 2);
+        }
+      }
+    }
+
     // Delicate horizontal water ripples
     ctx.strokeStyle = "rgba(190, 232, 238, 0.08)";
     ctx.lineWidth = 1;
@@ -1695,6 +2034,11 @@ const World = {
       ctx.stroke();
     }
     ctx.restore();
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = "transparent";
+    ctx.fillStyle = "#060D1A";
   },
 
   /* Sculpted human silhouette helper (no stick figures!) */
@@ -1889,16 +2233,47 @@ const World = {
 
   renderPetals(ctx) {
     ctx.save();
-    for (let i = 0; i < this.petals.length; i++) {
-      const pt = this.petals[i];
+    if (this.petalsEnabled) {
+      for (let i = 0; i < this.petals.length; i++) {
+        const pt = this.petals[i];
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(pt.rot);
+        ctx.globalAlpha = pt.alpha;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -pt.size * 0.55);
+        ctx.bezierCurveTo(pt.size * 0.9, -pt.size * 0.8, pt.size * 1.05, pt.size * 0.65, 0, pt.size * 0.85);
+        ctx.bezierCurveTo(-pt.size * 1.05, pt.size * 0.65, -pt.size * 0.9, -pt.size * 0.8, 0, -pt.size * 0.55);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    for (let i = 0; i < this.roseBursts.length; i++) {
+      const b = this.roseBursts[i];
+      const lifeRatio = 1 - b.age / b.life;
+      const alpha = lifeRatio < 0.25 ? lifeRatio * 4 : Math.min(0.95, 0.72 + lifeRatio * 0.23);
       ctx.save();
-      ctx.translate(pt.x, pt.y);
-      ctx.rotate(pt.rot);
-      ctx.globalAlpha = pt.alpha;
-      ctx.fillStyle = pt.color;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, pt.size, pt.size * 0.52, 0, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.rot);
+      ctx.globalAlpha = Math.max(0, alpha);
+      ctx.fillStyle = b.color;
+      if (b.kind === "heart") {
+        const s = b.size * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.9);
+        ctx.bezierCurveTo(-s * 1.4, -s * 0.1, -s * 1.1, -s * 1.35, 0, -s * 0.5);
+        ctx.bezierCurveTo(s * 1.1, -s * 1.35, s * 1.4, -s * 0.1, 0, s * 0.9);
+        ctx.fill();
+      } else {
+        const s = b.size;
+        ctx.beginPath();
+        ctx.moveTo(0, -s * 0.58);
+        ctx.bezierCurveTo(s * 0.95, -s * 0.85, s * 1.1, s * 0.68, 0, s * 0.92);
+        ctx.bezierCurveTo(-s * 1.1, s * 0.68, -s * 0.95, -s * 0.85, 0, -s * 0.58);
+        ctx.fill();
+      }
       ctx.restore();
     }
     ctx.restore();
@@ -1914,6 +2289,7 @@ const appState = {
   openingRunning: true,
   introRevealed: false,
   isOpeningEnvelope: false,
+  lanternTransitionActive: false,
   letterTimer: null,
   letterIndex: 0,
   letterFullText: "",
@@ -1930,7 +2306,7 @@ const screens = {
   wishes: document.getElementById("screen-wishes")
 };
 
-function goToScreen(nextId) {
+function goToScreen(nextId, options = {}) {
   if (!screens[nextId] || nextId === appState.currentScreen) return;
 
   const prevId = appState.currentScreen;
@@ -1938,13 +2314,18 @@ function goToScreen(nextId) {
   const nextEl = screens[nextId];
 
   if (prevId === "song") stopSongPlayback();
+  if (nextId === "song") AudioFX.setSongPlaying(true);
   if (prevId === "letter") clearLetterTimer();
+  if (prevId === "flowers") {
+    World.roseBursts = [];
+    World.petalShowerTimer = 0;
+  }
   // Clear lingering spark text ("2027" / wish label) so it never overlaps the next screen's heading
   World.sparkTexts = [];
 
-  // Firework flash / sparkle wipe transition
+  // Firework flash / sparkle wipe transition (skipped during the smooth lantern cross-fade)
   const flash = document.getElementById("transition-flash");
-  if (flash && !prefersReducedMotion) {
+  if (flash && !prefersReducedMotion && !options.skipFlash) {
     flash.classList.add("is-active");
     World.addFlash(World.width * 0.5, World.height * 0.36, Math.random() > 0.5 ? PALETTE.pink : PALETTE.aqua, World.width * 0.48, 0.2);
     setTimeout(() => flash.classList.remove("is-active"), 260);
@@ -1953,7 +2334,7 @@ function goToScreen(nextId) {
   prevEl.classList.add("is-leaving");
   prevEl.classList.remove("is-active");
 
-  setTimeout(() => {
+  const finalize = () => {
     prevEl.hidden = true;
     prevEl.classList.remove("is-leaving");
 
@@ -1963,6 +2344,12 @@ function goToScreen(nextId) {
     World.petalsEnabled = nextId === "flowers";
     updateBackButton();
 
+    if (options.lanternMenuEnter && nextId === "menu") {
+      nextEl.classList.add("is-lantern-entering");
+    } else if (nextId === "menu") {
+      nextEl.classList.remove("is-lantern-entering");
+    }
+
     nextEl.hidden = false;
     window.scrollTo({ top: 0, behavior: "instant" });
 
@@ -1970,7 +2357,13 @@ function goToScreen(nextId) {
       nextEl.classList.add("is-active");
       onEnterScreen(nextId);
     });
-  }, prefersReducedMotion ? 10 : 210);
+  };
+
+  if (options.instant) {
+    finalize();
+  } else {
+    setTimeout(finalize, prefersReducedMotion ? 10 : 210);
+  }
 }
 
 function updateBackButton() {
@@ -2004,12 +2397,21 @@ function handleBack() {
 function onEnterScreen(screenId) {
   if (screenId === "letter") startLetterTypewriter();
   else if (screenId === "song") mountSongEmbed();
+  else if (screenId === "flowers") restartBouquetBloom();
 
   const heading = screens[screenId].querySelector("h1, h2");
   if (heading) {
     heading.setAttribute("tabindex", "-1");
     heading.focus({ preventScroll: true });
   }
+}
+
+function restartBouquetBloom() {
+  const svg = document.getElementById("bouquet-svg");
+  if (!svg || prefersReducedMotion) return;
+  svg.classList.remove("is-blooming");
+  void svg.getBoundingClientRect();
+  svg.classList.add("is-blooming");
 }
 
 /* =====================================================================
@@ -2083,25 +2485,453 @@ function runIntroOpening() {
   setTimeout(revealIntroStage, 2800);
 }
 
+const LANTERN_THEMES = [
+  { color: "#F7A8C4", core: "#FFE5EF", body: "#EE8AB0", edge: "#B84D76", halo: "rgba(247, 168, 196, 0.58)" },
+  { color: "#85CED1", core: "#DCF8F9", body: "#64BAC0", edge: "#2D7A80", halo: "rgba(133, 206, 209, 0.58)" },
+  { color: "#E8C97E", core: "#FFF1C1", body: "#E3B65B", edge: "#A87429", halo: "rgba(232, 201, 126, 0.62)" }
+];
+
+let lanternAnimState = null;
+
+function createLanternBannerElement(reduced = false) {
+  const wrap = document.createElement("div");
+  wrap.id = "lantern-banner-wrap";
+  wrap.className = reduced ? "lantern-banner-wrap lantern-banner-wrap--reduced" : "lantern-banner-wrap";
+  wrap.setAttribute("role", "status");
+  wrap.setAttribute("aria-live", "polite");
+
+  const rig = document.createElement("div");
+  rig.className = "lantern-banner-rig";
+
+  const ribbon = document.createElement("div");
+  ribbon.className = "lantern-banner-ribbon";
+
+  const text = document.createElement("p");
+  text.className = "lantern-banner-text";
+  text.innerHTML = `Happy New Year,<br class="banner-br"> Princess Katelyn!`;
+  ribbon.appendChild(text);
+
+  if (!reduced) {
+    // Two glowing lanterns lifting the satin banner from both top ends
+    [
+      { side: "left", theme: LANTERN_THEMES[0] },
+      { side: "right", theme: LANTERN_THEMES[1] }
+    ].forEach(({ side, theme }) => {
+      const group = document.createElement("div");
+      group.className = `banner-lift-group banner-lift-group--${side}`;
+      group.setAttribute("aria-hidden", "true");
+
+      const lantern = document.createElement("div");
+      lantern.className = "banner-lift-lantern";
+      lantern.style.setProperty("--l-core", theme.core);
+      lantern.style.setProperty("--l-body", theme.body);
+      lantern.style.setProperty("--l-edge", theme.edge);
+      lantern.style.setProperty("--l-halo", theme.halo);
+      lantern.style.setProperty("--bl-halo", theme.halo);
+      lantern.style.setProperty("--l-flicker", side === "left" ? "1.35s" : "1.55s");
+
+      const body = document.createElement("div");
+      body.className = "sky-lantern-body";
+      const rim = document.createElement("div");
+      rim.className = "sky-lantern-rim";
+      lantern.appendChild(body);
+      lantern.appendChild(rim);
+
+      const cord = document.createElement("div");
+      cord.className = "banner-lift-cord";
+      const knot = document.createElement("div");
+      knot.className = "banner-lift-knot";
+
+      group.appendChild(lantern);
+      group.appendChild(cord);
+      group.appendChild(knot);
+      rig.appendChild(group);
+    });
+
+    // Soft twinkling 4-point sparkles drifting around the banner
+    const sparkles = [
+      { left: "4%", top: "-14px", size: 14, color: "#FFF4CF", delay: 0.1, dur: 1.9 },
+      { left: "19%", top: "calc(100% + 4px)", size: 12, color: "#FFD9E8", delay: 0.7, dur: 2.2 },
+      { left: "49%", top: "-18px", size: 16, color: "#FFF8E2", delay: 0.4, dur: 2.0 },
+      { left: "78%", top: "calc(100% + 2px)", size: 13, color: "#D6F8F9", delay: 1.0, dur: 2.1 },
+      { left: "93%", top: "-12px", size: 14, color: "#FFF4CF", delay: 0.5, dur: 1.85 },
+      { left: "86%", top: "30%", size: 11, color: "#FFFFFF", delay: 1.25, dur: 2.3 }
+    ];
+    sparkles.forEach((sp) => {
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      svg.classList.add("banner-sparkle");
+      svg.style.left = sp.left;
+      svg.style.top = sp.top;
+      svg.style.setProperty("--sp-size", `${sp.size}px`);
+      svg.style.setProperty("--sp-delay", `${sp.delay}s`);
+      svg.style.setProperty("--sp-dur", `${sp.dur}s`);
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", "M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4 Z");
+      path.setAttribute("fill", sp.color);
+      svg.appendChild(path);
+      rig.appendChild(svg);
+    });
+  }
+
+  rig.appendChild(ribbon);
+  wrap.appendChild(rig);
+  return { wrap, rig, ribbon };
+}
+
+function cleanupLanternTransition() {
+  if (!lanternAnimState) {
+    World.lanternReflections = [];
+    const strayBanner = document.getElementById("lantern-banner-wrap");
+    if (strayBanner) strayBanner.remove();
+    appState.lanternTransitionActive = false;
+    const skipBtn = document.getElementById("btn-lantern-skip");
+    if (skipBtn) skipBtn.hidden = true;
+    return;
+  }
+  const st = lanternAnimState;
+  lanternAnimState = null;
+  if (st.rafId) cancelAnimationFrame(st.rafId);
+  if (st.timerIds) st.timerIds.forEach((id) => clearTimeout(id));
+  if (st.layer) st.layer.remove();
+  if (st.crowdCanvas) st.crowdCanvas.remove();
+  if (st.banner) st.banner.remove();
+  if (st.glow) st.glow.remove();
+  World.lanternReflections = [];
+  appState.lanternTransitionActive = false;
+  const skipBtn = document.getElementById("btn-lantern-skip");
+  if (skipBtn) skipBtn.hidden = true;
+}
+
+function skipLanternTransition() {
+  if (!appState.lanternTransitionActive) return;
+  const alreadyMenu = appState.currentScreen === "menu";
+  cleanupLanternTransition();
+  const introStage = document.getElementById("intro-stage");
+  if (introStage) introStage.classList.remove("is-lantern-fading");
+  const menuEl = document.getElementById("screen-menu");
+  if (menuEl) menuEl.classList.remove("is-lantern-entering");
+  if (!alreadyMenu) {
+    goToScreen("menu", { skipFlash: true, instant: true });
+  }
+}
+
 function resetEnvelopeVisual() {
+  cleanupLanternTransition();
   appState.isOpeningEnvelope = false;
   const btn = document.getElementById("btn-envelope");
   if (btn) btn.classList.remove("is-opening");
+  const introStage = document.getElementById("intro-stage");
+  if (introStage) introStage.classList.remove("is-lantern-fading");
+  const menuEl = document.getElementById("screen-menu");
+  if (menuEl) menuEl.classList.remove("is-lantern-entering");
 }
 
 function openEnvelope() {
-  if (appState.isOpeningEnvelope) return;
+  if (appState.isOpeningEnvelope || appState.lanternTransitionActive) return;
   appState.isOpeningEnvelope = true;
 
   const btn = document.getElementById("btn-envelope");
-  if (btn) {
-    btn.classList.add("is-opening");
-    const r = btn.getBoundingClientRect();
-    World.burstShell(r.left + r.width / 2, r.top + r.height * 0.35, "heart", PALETTE.pink, PALETTE.goldHot, 1.05);
-  }
+  if (btn) btn.classList.add("is-opening");
   AudioFX.playChime();
 
-  setTimeout(() => goToScreen("menu"), prefersReducedMotion ? 120 : 820);
+  if (prefersReducedMotion) {
+    const introStage = document.getElementById("intro-stage");
+    if (introStage) introStage.classList.add("is-lantern-fading");
+    const skipBtn = document.getElementById("btn-lantern-skip");
+    if (skipBtn) skipBtn.hidden = false;
+
+    const { wrap: banner } = createLanternBannerElement(true);
+    document.body.appendChild(banner);
+    appState.lanternTransitionActive = true;
+
+    const state = { rafId: 0, timerIds: [], banner };
+    lanternAnimState = state;
+
+    requestAnimationFrame(() => {
+      if (lanternAnimState === state) banner.classList.add("is-visible");
+    });
+
+    state.timerIds.push(
+      setTimeout(() => {
+        if (lanternAnimState !== state) return;
+        banner.classList.remove("is-visible");
+      }, 1050)
+    );
+    state.timerIds.push(
+      setTimeout(() => {
+        if (lanternAnimState !== state) return;
+        cleanupLanternTransition();
+        goToScreen("menu", { skipFlash: true });
+        if (introStage) introStage.classList.remove("is-lantern-fading");
+      }, 1400)
+    );
+    return;
+  }
+
+  startLanternTransition();
+}
+
+function startLanternTransition() {
+  cleanupLanternTransition();
+  appState.lanternTransitionActive = true;
+
+  const introStage = document.getElementById("intro-stage");
+  if (introStage) introStage.classList.add("is-lantern-fading");
+
+  const skipBtn = document.getElementById("btn-lantern-skip");
+  if (skipBtn) skipBtn.hidden = false;
+
+  // DOM lantern layer (GPU transform + opacity), removed completely afterwards
+  const layer = document.createElement("div");
+  layer.id = "lantern-layer";
+  layer.className = "lantern-layer";
+  layer.setAttribute("aria-hidden", "true");
+
+  // Temporary crowd canvas so lanterns rise naturally BEHIND the crowd silhouettes
+  const crowdCanvas = document.createElement("canvas");
+  crowdCanvas.id = "lantern-crowd-canvas";
+  crowdCanvas.className = "lantern-crowd-canvas";
+  crowdCanvas.setAttribute("aria-hidden", "true");
+  const crowdCtx = crowdCanvas.getContext("2d");
+
+  // Satin banner lifted by two glowing lanterns (strictly above background lanterns so text stays clear)
+  const { wrap: banner, rig: bannerRig, ribbon: bannerRibbon } = createLanternBannerElement(false);
+  const bannerLiftLeft = bannerRig.querySelector(".banner-lift-group--left");
+  const bannerLiftRight = bannerRig.querySelector(".banner-lift-group--right");
+
+  // Soft warm glow cross-fading smoothly into the "For you" screen (no sudden flash)
+  const glow = document.createElement("div");
+  glow.id = "lantern-warm-glow";
+  glow.className = "lantern-warm-glow";
+  glow.setAttribute("aria-hidden", "true");
+
+  document.body.appendChild(layer);
+  document.body.appendChild(crowdCanvas);
+  document.body.appendChild(banner);
+  document.body.appendChild(glow);
+
+  const isPhone = window.innerWidth < 640;
+  const count = isPhone ? 10 : 20;
+  const lanterns = [];
+
+  for (let i = 0; i < count; i++) {
+    const theme = LANTERN_THEMES[i % LANTERN_THEMES.length];
+    // Spread lanterns evenly across the horizon with gentle organic jitter
+    const lane = (i + 0.2 + Math.random() * 0.6) / count;
+    const xFrac = 0.06 + lane * 0.88;
+    const depth = Math.random(); // 0 = far/small/soft, 1 = near/larger/brighter
+    const width = (isPhone ? 20 : 24) + depth * (isPhone ? 20 : 26);
+    const height = width * 1.34;
+    const delay = 0.18 + (i / count) * 1.9 + Math.random() * 0.35;
+    const riseDur = 3.25 + (1 - depth) * 1.15 + Math.random() * 0.4;
+    const swayAmp = (isPhone ? 12 : 18) + Math.random() * (isPhone ? 12 : 20);
+    const swayFreq = 0.75 + Math.random() * 0.55;
+    const phase = Math.random() * Math.PI * 2;
+    const baseOpacity = 0.62 + depth * 0.36;
+
+    const el = document.createElement("div");
+    el.className = "sky-lantern";
+    el.style.setProperty("--lw", `${width.toFixed(1)}px`);
+    el.style.setProperty("--lh", `${height.toFixed(1)}px`);
+    el.style.setProperty("--l-core", theme.core);
+    el.style.setProperty("--l-body", theme.body);
+    el.style.setProperty("--l-edge", theme.edge);
+    el.style.setProperty("--l-halo", theme.halo);
+    el.style.setProperty("--l-flicker", `${(1.15 + Math.random() * 0.9).toFixed(2)}s`);
+    el.style.zIndex = String(Math.round(depth * 10));
+
+    const body = document.createElement("div");
+    body.className = "sky-lantern-body";
+    const rim = document.createElement("div");
+    rim.className = "sky-lantern-rim";
+    el.appendChild(body);
+    el.appendChild(rim);
+    layer.appendChild(el);
+
+    lanterns.push({
+      el,
+      theme,
+      xFrac,
+      depth,
+      size: width,
+      delay,
+      riseDur,
+      swayAmp,
+      swayFreq,
+      phase,
+      baseOpacity
+    });
+  }
+
+  const TOTAL_SEC = 5.6;
+  const SWITCH_AT = 4.5;
+  const BANNER_START = 0.95;
+  const BANNER_UNFURL_END = 1.65;
+  const BANNER_FLOAT_START = 4.15;
+  const BANNER_FADE_END = 5.2;
+  const startTime = performance.now();
+
+  const state = {
+    rafId: 0,
+    timerIds: [],
+    layer,
+    crowdCanvas,
+    banner,
+    glow,
+    switched: false
+  };
+  lanternAnimState = state;
+
+  const smoothstep = (edge0, edge1, x) => {
+    const t = Math.max(0, Math.min(1, (x - edge0) / Math.max(0.0001, edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  const syncCrowdCanvasSize = () => {
+    const vp = World.getViewportSize();
+    const w = vp.w;
+    const h = vp.h;
+    const dpr = World.dpr;
+    const tw = Math.max(1, Math.ceil(w * dpr));
+    const th = Math.max(1, Math.ceil(h * dpr));
+    if (crowdCanvas.width !== tw || crowdCanvas.height !== th) {
+      crowdCanvas.width = tw;
+      crowdCanvas.height = th;
+      crowdCanvas.style.width = `${w}px`;
+      crowdCanvas.style.height = `${h}px`;
+    }
+    return { w, h, dpr };
+  };
+
+  const tick = (now) => {
+    if (lanternAnimState !== state) return;
+    const elapsed = (now - startTime) / 1000;
+    const { w, h, dpr } = syncCrowdCanvasSize();
+
+    // Update each lantern using ONLY transform & opacity + mirror water reflection data
+    const reflections = [];
+    const globalExitFade = 1 - smoothstep(4.25, 5.35, elapsed);
+
+    for (let i = 0; i < lanterns.length; i++) {
+      const l = lanterns[i];
+      const localT = (elapsed - l.delay) / l.riseDur;
+      if (localT <= 0) {
+        l.el.style.opacity = "0";
+        continue;
+      }
+
+      const p = Math.min(localT, 1.35);
+      // Smooth upward acceleration near the end so lanterns drift up gracefully
+      const easeY = Math.pow(Math.min(p, 1), 1.08) + Math.max(0, p - 1) * 1.15;
+      const startY = h + l.size * 0.9;
+      const endY = -l.size * 2.2;
+      const y = startY + (endY - startY) * easeY;
+      const swayX = Math.sin(elapsed * l.swayFreq * Math.PI + l.phase) * l.swayAmp * (0.4 + 0.6 * Math.min(p, 1));
+      const x = l.xFrac * w + swayX;
+      const rot = Math.sin(elapsed * l.swayFreq * Math.PI + l.phase + 0.6) * 4.5;
+      const scale = 0.88 + l.depth * 0.24 - Math.min(p, 1) * 0.12;
+      const fadeIn = smoothstep(0, 0.18, localT);
+      const fadeOut = 1 - smoothstep(0.84, 1.12, localT);
+      const flicker = 0.9 + 0.1 * Math.sin(elapsed * (5.2 + l.depth * 2.1) + l.phase);
+      const alpha = Math.max(0, Math.min(1, fadeIn * fadeOut * globalExitFade * l.baseOpacity * flicker));
+
+      l.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+      l.el.style.opacity = alpha.toFixed(3);
+
+      if (alpha > 0.04 && y > -l.size) {
+        reflections.push({
+          x,
+          y,
+          size: l.size,
+          depth: l.depth,
+          color: l.theme.color,
+          alpha,
+          phase: l.phase
+        });
+      }
+    }
+
+    // Update satin banner: unfurls from center after ~1s, sways gently lifted by 2 lanterns, then floats up & fades
+    if (elapsed >= BANNER_START) {
+      const unfurlT = smoothstep(BANNER_START, BANNER_UNFURL_END, elapsed);
+      const bannerFadeIn = smoothstep(BANNER_START, BANNER_START + 0.35, elapsed);
+      const floatT = smoothstep(BANNER_FLOAT_START, BANNER_FADE_END, elapsed);
+      const bannerAlpha = bannerFadeIn * (1 - floatT);
+
+      const enterLiftY = (1 - unfurlT) * 26;
+      const exitFloatY = -floatT * (h * 0.26);
+      const swayBobY = Math.sin((elapsed - BANNER_START) * 1.9) * 6;
+      const swayDeg = Math.sin((elapsed - BANNER_START) * 1.25) * 1.6;
+      const totalY = enterLiftY + exitFloatY + swayBobY;
+
+      banner.style.opacity = bannerAlpha.toFixed(3);
+      banner.style.transform = `translate3d(-50%, calc(-50% + ${totalY.toFixed(1)}px), 0)`;
+      bannerRig.style.transform = `rotate(${swayDeg.toFixed(2)}deg)`;
+      bannerRibbon.style.transform = `scaleX(${(0.08 + 0.92 * unfurlT).toFixed(3)})`;
+
+      // Move the two lift lanterns gracefully outward from center as the banner unfurls
+      const halfSpan = (bannerRibbon.offsetWidth || (isPhone ? 320 : 620)) * 0.44;
+      const spreadX = (1 - unfurlT) * halfSpan;
+      const leftTilt = -3 + Math.sin(elapsed * 2.1) * 3.5;
+      const rightTilt = 3 + Math.sin(elapsed * 2.1 + 1.4) * 3.5;
+      if (bannerLiftLeft) {
+        bannerLiftLeft.style.transform = `translate3d(${spreadX.toFixed(1)}px, 0, 0) rotate(${leftTilt.toFixed(2)}deg)`;
+      }
+      if (bannerLiftRight) {
+        bannerLiftRight.style.transform = `translate3d(${(-spreadX).toFixed(1)}px, 0, 0) rotate(${rightTilt.toFixed(2)}deg)`;
+      }
+
+      if (elapsed >= BANNER_UNFURL_END - 0.15 && !banner.classList.contains("is-shimmering")) {
+        banner.classList.add("is-shimmering");
+      }
+    }
+
+    World.lanternReflections = reflections;
+
+    // Paint crowd silhouettes in front of the background lanterns
+    if (crowdCtx) {
+      crowdCtx.save();
+      crowdCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      crowdCtx.globalAlpha = 1;
+      crowdCtx.globalCompositeOperation = "source-over";
+      crowdCtx.shadowBlur = 0;
+      crowdCtx.shadowColor = "transparent";
+      crowdCtx.clearRect(0, 0, w, h);
+      World.renderCrowd(crowdCtx);
+      crowdCtx.restore();
+    }
+
+    // Soft warm glow cross-fading smoothly into the "For you" screen
+    let glowOpacity = 0;
+    if (elapsed < SWITCH_AT) {
+      glowOpacity = smoothstep(3.8, SWITCH_AT, elapsed) * 0.78;
+    } else {
+      glowOpacity = (1 - smoothstep(SWITCH_AT, TOTAL_SEC - 0.08, elapsed)) * 0.78;
+    }
+    glow.style.opacity = glowOpacity.toFixed(3);
+
+    if (!state.switched && elapsed >= SWITCH_AT) {
+      state.switched = true;
+      goToScreen("menu", { skipFlash: true, instant: true, lanternMenuEnter: true });
+    }
+
+    if (elapsed >= TOTAL_SEC) {
+      cleanupLanternTransition();
+      if (introStage) introStage.classList.remove("is-lantern-fading");
+      setTimeout(() => {
+        if (appState.lanternTransitionActive) return;
+        const menuEl = document.getElementById("screen-menu");
+        if (menuEl) menuEl.classList.remove("is-lantern-entering");
+      }, 650);
+      return;
+    }
+
+    state.rafId = requestAnimationFrame(tick);
+  };
+
+  state.rafId = requestAnimationFrame(tick);
 }
 
 /* =====================================================================
@@ -2261,6 +3091,8 @@ function buildFlowerNotes() {
 function revealFlowerNote(index) {
   const notes = (CONFIG.flowers || []).slice(0, 6);
   if (index < 0 || index >= notes.length) return;
+  const total = notes.length;
+  const wasAllOpen = appState.openedFlowers.size >= total;
   const isNew = !appState.openedFlowers.has(index);
   appState.openedFlowers.add(index);
 
@@ -2268,7 +3100,7 @@ function revealFlowerNote(index) {
   if (bloom) {
     bloom.classList.add("is-opened");
     const r = bloom.getBoundingClientRect();
-    World.burstSparklePhrase(r.left + r.width / 2, r.top + r.height / 2, PALETTE.pink);
+    World.burstRoseRelease(r.left + r.width / 2, r.top + r.height / 2);
   }
 
   const card = document.querySelector(`.flower-note-card[data-note-index="${index}"]`);
@@ -2284,6 +3116,12 @@ function revealFlowerNote(index) {
 
   if (isNew) AudioFX.playBloom();
   updateFlowerProgress();
+
+  // Trigger a lush petal shower + sweet message when all 6 roses have been opened
+  if (!wasAllOpen && appState.openedFlowers.size >= total) {
+    World.triggerPetalShower(6.5);
+    AudioFX.playChime();
+  }
 }
 
 function openNextFlowerNote() {
@@ -2294,10 +3132,11 @@ function openNextFlowerNote() {
       return;
     }
   }
+  World.triggerPetalShower(5.5);
   const center = document.querySelector('.bloom[data-flower="0"]');
   if (center) {
     const r = center.getBoundingClientRect();
-    World.burstShell(r.left + r.width / 2, Math.max(100, r.top - 40), "heart", PALETTE.pink, PALETTE.aqua, 0.95);
+    World.burstRoseRelease(r.left + r.width / 2, r.top + r.height / 2);
   }
   AudioFX.playChime();
 }
@@ -2305,15 +3144,21 @@ function openNextFlowerNote() {
 function updateFlowerProgress() {
   const progress = document.getElementById("flowers-progress");
   const nextBtn = document.getElementById("btn-next-flower");
+  const completeMsg = document.getElementById("flowers-complete-msg");
   const total = Math.min((CONFIG.flowers || []).length, 6);
   const count = appState.openedFlowers.size;
-  if (progress) progress.textContent = count >= total ? `All ${total} notes opened ✨` : `${count} of ${total} notes opened`;
-  if (nextBtn) nextBtn.textContent = count >= total ? "Sparkle bouquet ✨" : "Open next note";
+  const allOpen = count >= total;
+  if (progress) progress.textContent = allOpen ? `All ${total} notes opened ✨` : `${count} of ${total} notes opened`;
+  if (nextBtn) nextBtn.textContent = allOpen ? "Petal shower ✨" : "Open next note";
+  if (completeMsg) completeMsg.hidden = !allOpen;
 }
 
 /* =====================================================================
-   SCREEN 5: SONG (Spinning Vinyl, YouTube Embed, 2 Photo Strips)
+   SCREEN 5: SONG (Spinning Vinyl, Spotify Embed, 2 Photo Strips)
    ===================================================================== */
+const SPOTIFY_EMBED_SRC = "https://open.spotify.com/embed/track/3sW3oSbzsfecv9XoUdGs7h";
+const SPOTIFY_EMBED_TITLE = "Enchanted by Taylor Swift";
+
 function buildSongScreen() {
   const noteEl = document.getElementById("song-note");
   if (noteEl) noteEl.textContent = resolveTokens(CONFIG.song.note);
@@ -2337,110 +3182,35 @@ function buildSongScreen() {
       stripsWrap.appendChild(card);
     });
   }
-  renderSongPlaceholder();
-}
-
-function renderSongPlaceholder() {
-  const wrap = document.getElementById("yt-wrap");
-  if (!wrap) return;
-  wrap.innerHTML = `
-    <div class="yt-placeholder">
-      <div class="yt-placeholder-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="#FFF8EE">
-          <polygon points="8,5 19,12 8,19" />
-        </svg>
-      </div>
-      <strong>YouTube song placeholder</strong>
-      <p>Add a YouTube video ID inside <code>CONFIG.song.youtubeId</code> in <code>script.js</code> to play it here.</p>
-    </div>
-  `;
-}
-
-function pauseYouTubeSong() {
-  const iframe = document.querySelector("#yt-wrap iframe");
-  if (!iframe || !iframe.contentWindow) return;
-  try {
-    iframe.contentWindow.postMessage(
-      JSON.stringify({ event: "command", func: "pauseVideo", args: [] }),
-      "*"
-    );
-  } catch {
-    // Safe to ignore cross-origin issues
-  }
-  AudioFX.setSongPlaying(false);
-}
-
-function handleYouTubeMessage(event) {
-  if (event.origin !== "https://www.youtube-nocookie.com" && event.origin !== "https://www.youtube.com") {
-    return;
-  }
-  let data = event.data;
-  if (typeof data === "string") {
-    try {
-      data = JSON.parse(data);
-    } catch {
-      return;
-    }
-  }
-  if (!data || typeof data !== "object") return;
-
-  let playerState = null;
-  if (data.event === "onStateChange" && typeof data.info === "number") {
-    playerState = data.info;
-  } else if (data.event === "infoDelivery" && data.info && typeof data.info.playerState === "number") {
-    playerState = data.info.playerState;
-  }
-  if (playerState === null) return;
-
-  if (playerState === 1 || playerState === 3) {
-    // PLAYING or BUFFERING
-    AudioFX.setSongPlaying(true);
-  } else if (playerState === 0 || playerState === 2 || playerState === 5 || playerState === -1) {
-    // ENDED, PAUSED, CUED, or UNSTARTED
-    AudioFX.setSongPlaying(false);
-  }
 }
 
 function mountSongEmbed() {
-  const wrap = document.getElementById("yt-wrap");
+  const wrap = document.getElementById("spotify-wrap");
   const vinyl = document.getElementById("vinyl-disc");
   const tonearm = document.getElementById("tonearm");
-  const id = (CONFIG.song.youtubeId || "").trim();
 
+  AudioFX.setSongPlaying(true);
   if (vinyl) vinyl.classList.add("is-spinning");
   if (tonearm) tonearm.classList.add("is-playing");
   if (!wrap) return;
 
-  if (/^[a-zA-Z0-9_-]{6,20}$/.test(id)) {
-    const iframe = document.createElement("iframe");
-    let src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?rel=0&modestbranding=1&enablejsapi=1&playsinline=1`;
-    if (window.location.protocol === "http:" || window.location.protocol === "https:") {
-      src += `&origin=${encodeURIComponent(window.location.origin)}`;
-    }
-    iframe.src = src;
-    iframe.title = `${CONFIG.song.title} - YouTube player`;
-    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
-    iframe.allowFullscreen = true;
-    iframe.addEventListener("load", () => {
-      try {
-        iframe.contentWindow?.postMessage(
-          JSON.stringify({ event: "listening", id: 1 }),
-          "*"
-        );
-      } catch {
-        // Safe to ignore
-      }
-    });
-    wrap.innerHTML = "";
-    wrap.appendChild(iframe);
-  } else {
-    renderSongPlaceholder();
-  }
+  const iframe = document.createElement("iframe");
+  iframe.src = SPOTIFY_EMBED_SRC;
+  iframe.width = "100%";
+  iframe.height = "352";
+  iframe.style.border = "0";
+  iframe.style.borderRadius = "12px";
+  iframe.allow = "autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture";
+  iframe.loading = "lazy";
+  iframe.title = SPOTIFY_EMBED_TITLE;
+
+  wrap.innerHTML = "";
+  wrap.appendChild(iframe);
 }
 
 function stopSongPlayback() {
   AudioFX.setSongPlaying(false);
-  const wrap = document.getElementById("yt-wrap");
+  const wrap = document.getElementById("spotify-wrap");
   const vinyl = document.getElementById("vinyl-disc");
   const tonearm = document.getElementById("tonearm");
   if (vinyl) vinyl.classList.remove("is-spinning");
@@ -2451,7 +3221,7 @@ function stopSongPlayback() {
       iframe.src = "about:blank";
       iframe.remove();
     }
-    renderSongPlaceholder();
+    wrap.innerHTML = "";
   }
 }
 
@@ -2483,7 +3253,11 @@ function revealNextWish(bx, by) {
   if (appState.revealedWishes >= wishes.length) return;
 
   const idx = appState.revealedWishes;
-  const text = resolveTokens(wishes[idx]);
+  const entry = wishes[idx];
+  const isObj = entry && typeof entry === "object";
+  const text = resolveTokens(isObj ? entry.text : entry);
+  const photoSrc = isObj ? entry.photo || entry.src || "" : "";
+  const captionText = isObj ? entry.caption || `Wish ${idx + 1}` : `Wish ${idx + 1}`;
   appState.revealedWishes += 1;
 
   // Show spark ribbon across the sky + sparkling phrase inside the sky frame
@@ -2513,13 +3287,27 @@ function revealNextWish(bx, by) {
     active.textContent = text;
   }
 
-  // Persist cleanly as a readable card below
+  // Persist cleanly as a readable card with a polaroid photo slot
   const list = document.getElementById("wishes-list");
   if (list) {
     const li = document.createElement("li");
     li.className = "wish-item";
-    li.innerHTML = `<span class="wish-item-badge" aria-hidden="true">${idx + 1}</span><p class="wish-item-text"></p>`;
-    li.querySelector(".wish-item-text").textContent = text;
+
+    const polaroid = document.createElement("figure");
+    polaroid.className = "wish-polaroid";
+    polaroid.appendChild(createPhotoSlot(photoSrc, captionText));
+    const cap = document.createElement("figcaption");
+    cap.className = "wish-polaroid-cap";
+    cap.textContent = captionText;
+    polaroid.appendChild(cap);
+
+    const content = document.createElement("div");
+    content.className = "wish-item-body";
+    content.innerHTML = `<span class="wish-item-badge" aria-hidden="true">${idx + 1}</span><p class="wish-item-text"></p>`;
+    content.querySelector(".wish-item-text").textContent = text;
+
+    li.appendChild(polaroid);
+    li.appendChild(content);
     list.appendChild(li);
   }
   updateWishesUI();
@@ -2614,12 +3402,12 @@ function initEvents() {
     }
   });
 
-  window.addEventListener("message", handleYouTubeMessage);
   window.addEventListener("pagehide", () => AudioFX.onVisibilityChange(true));
   window.addEventListener("pageshow", () => AudioFX.onVisibilityChange(false));
 
   document.getElementById("btn-envelope")?.addEventListener("click", openEnvelope);
   document.getElementById("btn-tap-open")?.addEventListener("click", openEnvelope);
+  document.getElementById("btn-lantern-skip")?.addEventListener("click", skipLanternTransition);
 
   document.querySelectorAll("[data-nav]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -2667,6 +3455,10 @@ function initEvents() {
       return;
     }
     if (e.key === "Escape") {
+      if (appState.lanternTransitionActive) {
+        skipLanternTransition();
+        return;
+      }
       const overlay = document.getElementById("finale-overlay");
       if (overlay && !overlay.hidden) closeFinaleOverlay();
     }
@@ -2675,7 +3467,10 @@ function initEvents() {
   // Tap sky to launch firework; HOLD to charge a bigger one!
   let chargeActive = false;
   document.addEventListener("pointerdown", (e) => {
-    if (!appState.hasBegun) return;
+    if (AudioFX.enabled && AudioFX.hasBegun && AudioFX.ctx && AudioFX.ctx.state !== "running") {
+      AudioFX.unlock();
+    }
+    if (!appState.hasBegun || appState.lanternTransitionActive) return;
     if (e.button && e.button !== 0) return;
     if (isInteractiveTarget(e.target)) return;
     if (appState.currentScreen === "intro" && !appState.introRevealed) {
