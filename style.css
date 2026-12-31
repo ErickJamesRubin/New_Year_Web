@@ -1567,11 +1567,182 @@ body[data-screen="song"] .sky-scrim {
 }
 
 /* ==================== SCREEN 4: FLOWERS ==================== */
+.screen--flowers {
+  position: relative;
+}
+
 .flowers-inner {
+  position: relative;
+  z-index: 10;
   max-width: 1180px;
   padding-top: calc(clamp(58px, 6.2vh, 72px) + env(safe-area-inset-top));
   padding-bottom: calc(clamp(36px, 5vh, 58px) + env(safe-area-inset-bottom));
   gap: clamp(10px, 1.6vh, 18px);
+}
+
+.flower-lantern-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.flower-sky-lantern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 8%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.flower-sky-lantern.is-floating {
+  animation: flowerLanternFloat var(--dur, 6s) linear forwards;
+}
+
+.flower-sky-lantern--pink {
+  --fl-core: #FFF5F9;
+  --fl-body: #F7A8C4;
+  --fl-edge: #C46086;
+  --fl-halo: rgba(247, 168, 196, 0.56);
+  --fl-halo-mid: rgba(247, 168, 196, 0.22);
+  --fl-string: rgba(255, 224, 236, 0.72);
+}
+
+.flower-sky-lantern--aqua {
+  --fl-core: #F2FEFF;
+  --fl-body: #85CED1;
+  --fl-edge: #3D9398;
+  --fl-halo: rgba(133, 206, 209, 0.55);
+  --fl-halo-mid: rgba(133, 206, 209, 0.21);
+  --fl-string: rgba(210, 246, 248, 0.72);
+}
+
+.flower-sky-lantern--gold {
+  --fl-core: #FFFDF3;
+  --fl-body: #F2C974;
+  --fl-edge: #BE8530;
+  --fl-halo: rgba(232, 201, 126, 0.6);
+  --fl-halo-mid: rgba(232, 201, 126, 0.23);
+  --fl-string: rgba(255, 238, 194, 0.74);
+}
+
+.fl-lantern {
+  position: relative;
+  width: var(--fl-lw, 28px);
+  height: var(--fl-lh, 36px);
+  flex-shrink: 0;
+}
+
+.fl-lantern-glow {
+  position: absolute;
+  inset: -95%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--fl-halo) 0%,
+    var(--fl-halo-mid) 36%,
+    rgba(0, 0, 0, 0) 70%
+  );
+  pointer-events: none;
+}
+
+.fl-lantern-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 44% 44% 26% 26% / 36% 36% 64% 64%;
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 72%,
+    #FFFFFF 0%,
+    var(--fl-core) 26%,
+    var(--fl-body) 68%,
+    var(--fl-edge) 100%
+  );
+  border: 1px solid rgba(255, 250, 240, 0.52);
+  box-shadow: 0 0 14px var(--fl-halo);
+  overflow: hidden;
+}
+
+.fl-flame {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  width: 34%;
+  height: 28%;
+  margin-left: -17%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFFFF 0%, var(--fl-core) 58%, rgba(255, 255, 255, 0) 100%);
+  opacity: 0.92;
+  animation: lanternFlameFlicker var(--fl-flicker, 1.5s) ease-in-out infinite alternate;
+}
+
+.fl-lantern-rim {
+  position: absolute;
+  left: 24%;
+  right: 24%;
+  bottom: -2px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(110, 74, 42, 0.72);
+}
+
+.fl-string {
+  width: 1px;
+  height: var(--fl-str, 11px);
+  background: linear-gradient(180deg, var(--fl-string) 0%, rgba(255, 248, 238, 0.42) 100%);
+  flex-shrink: 0;
+}
+
+.fl-polaroid {
+  width: var(--fl-pw, 82px);
+  padding: 4px 4px 10px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #FFFDF9 0%, #F6EFE2 100%);
+  box-shadow:
+    0 6px 18px rgba(4, 10, 20, 0.42),
+    0 0 14px var(--fl-halo-mid);
+  flex-shrink: 0;
+}
+
+.fl-polaroid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1.5px;
+}
+
+@keyframes flowerLanternFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0px, 0px, 0) rotate(var(--r0, -3deg));
+  }
+  12% {
+    opacity: var(--max-op, 0.9);
+  }
+  25% {
+    transform: translate3d(var(--sway1, 16px), calc(var(--rise, -680px) * 0.25), 0) rotate(var(--r1, 2.8deg));
+  }
+  50% {
+    transform: translate3d(var(--sway2, -14px), calc(var(--rise, -680px) * 0.5), 0) rotate(var(--r2, -2.5deg));
+  }
+  75% {
+    transform: translate3d(var(--sway3, 18px), calc(var(--rise, -680px) * 0.75), 0) rotate(var(--r3, 2.6deg));
+  }
+  86% {
+    opacity: var(--max-op, 0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--sway4, -10px), var(--rise, -680px), 0) rotate(var(--r4, -1.8deg));
+  }
 }
 
 .flowers-stage {
@@ -2501,7 +2672,7 @@ body[data-screen="table"] .sky-scrim {
 }
 
 .table-sky-lantern.is-floating {
-  animation: tableLanternFloat var(--dur, 12s) linear forwards;
+  animation: tableLanternFloat var(--dur, 8s) linear forwards;
 }
 
 .table-sky-lantern--pink {
@@ -2619,26 +2790,26 @@ body[data-screen="table"] .sky-scrim {
 @keyframes tableLanternFloat {
   0% {
     opacity: 0;
-    transform: translate3d(0px, 0px, 0) rotate(var(--r0, -3deg));
+    transform: translate3d(0px, 0px, 0) rotate(var(--r0, -2deg));
   }
-  14% {
-    opacity: var(--max-op, 0.92);
+  12% {
+    opacity: var(--max-op, 0.9);
   }
   25% {
-    transform: translate3d(var(--sway1, 14px), calc(var(--rise, -340px) * 0.25), 0) rotate(var(--r1, 2.8deg));
+    transform: translate3d(var(--sway1, 10px), calc(var(--rise, -340px) * 0.25), 0) rotate(var(--r1, 2deg));
   }
   50% {
-    transform: translate3d(var(--sway2, -12px), calc(var(--rise, -340px) * 0.5), 0) rotate(var(--r2, -2.5deg));
+    transform: translate3d(var(--sway2, -8px), calc(var(--rise, -340px) * 0.5), 0) rotate(var(--r2, -1.8deg));
   }
   75% {
-    transform: translate3d(var(--sway3, 15px), calc(var(--rise, -340px) * 0.75), 0) rotate(var(--r3, 2.6deg));
+    transform: translate3d(var(--sway3, 9px), calc(var(--rise, -340px) * 0.75), 0) rotate(var(--r3, 1.8deg));
   }
-  84% {
-    opacity: var(--max-op, 0.92);
+  86% {
+    opacity: var(--max-op, 0.9);
   }
   100% {
     opacity: 0;
-    transform: translate3d(var(--sway4, -8px), var(--rise, -340px), 0) rotate(var(--r4, -1.8deg));
+    transform: translate3d(var(--sway4, -5px), var(--rise, -340px), 0) rotate(var(--r4, -1.2deg));
   }
 }
 
@@ -3094,13 +3265,24 @@ body[data-screen="table"] .sky-scrim {
     opacity: 0;
     transform: none;
   }
+  .flower-sky-lantern {
+    animation: none !important;
+    transform: none !important;
+    will-change: opacity;
+  }
+  .flower-sky-lantern.is-reduced {
+    transition: opacity 1.2s ease !important;
+  }
+  .fl-flame {
+    animation: none !important;
+  }
   .table-sky-lantern {
     animation: none !important;
     transform: none !important;
     will-change: opacity;
   }
   .table-sky-lantern.is-reduced {
-    transition: opacity 1.4s ease !important;
+    transition: opacity 1.2s ease !important;
   }
   .tl-flame {
     animation: none !important;

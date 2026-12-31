@@ -2483,23 +2483,34 @@ const screens = {
   table: document.getElementById("screen-table")
 };
 
+let screenTransitionTimer = null;
+let screenTransitionId = 0;
+
 function goToScreen(nextId, options = {}) {
-  if (!screens[nextId] || nextId === appState.currentScreen) return;
+  if (!screens[nextId]) return;
+  if (nextId === appState.currentScreen && !screenTransitionTimer) return;
+
+  if (screenTransitionTimer) {
+    clearTimeout(screenTransitionTimer);
+    screenTransitionTimer = null;
+  }
+  const transitionId = ++screenTransitionId;
 
   const prevId = appState.currentScreen;
   const prevEl = screens[prevId];
   const nextEl = screens[nextId];
 
-  if (prevId === "song") stopSongPlayback();
+  if (prevId === "song" && nextId !== "song") stopSongPlayback();
   if (nextId === "song") AudioFX.setSongPlaying(true);
-  if (prevId === "letter") clearLetterTimer();
-  if (prevId === "table") {
+  if (prevId === "letter" && nextId !== "letter") clearLetterTimer();
+  if (prevId === "table" && nextId !== "table") {
     clearTableTimers();
     stopTableLanterns();
   }
-  if (prevId === "flowers") {
+  if (prevId === "flowers" && nextId !== "flowers") {
     World.roseBursts = [];
     World.petalShowerTimer = 0;
+    stopFlowerLanterns();
   }
   // Clear lingering spark text ("2027" / wish label) so it never overlaps the next screen's heading
   World.sparkTexts = [];
@@ -2512,12 +2523,23 @@ function goToScreen(nextId, options = {}) {
     setTimeout(() => flash.classList.remove("is-active"), 260);
   }
 
-  prevEl.classList.add("is-leaving");
-  prevEl.classList.remove("is-active");
+  if (prevEl !== nextEl) {
+    prevEl.classList.add("is-leaving");
+    prevEl.classList.remove("is-active");
+  }
 
   const finalize = () => {
-    prevEl.hidden = true;
-    prevEl.classList.remove("is-leaving");
+    if (transitionId !== screenTransitionId) return;
+    screenTransitionTimer = null;
+
+    Object.entries(screens).forEach(([id, el]) => {
+      if (!el || id === nextId) return;
+      el.hidden = true;
+      el.classList.remove("is-leaving", "is-active");
+    });
+
+    if (nextId !== "table") stopTableLanterns();
+    if (nextId !== "flowers") stopFlowerLanterns();
 
     appState.currentScreen = nextId;
     document.body.setAttribute("data-screen", nextId);
@@ -2532,9 +2554,11 @@ function goToScreen(nextId, options = {}) {
     }
 
     nextEl.hidden = false;
+    nextEl.classList.remove("is-leaving");
     window.scrollTo({ top: 0, behavior: "instant" });
 
     requestAnimationFrame(() => {
+      if (transitionId !== screenTransitionId || appState.currentScreen !== nextId) return;
       nextEl.classList.add("is-active");
       onEnterScreen(nextId);
     });
@@ -2543,7 +2567,7 @@ function goToScreen(nextId, options = {}) {
   if (options.instant) {
     finalize();
   } else {
-    setTimeout(finalize, prefersReducedMotion ? 10 : 210);
+    screenTransitionTimer = setTimeout(finalize, prefersReducedMotion ? 10 : 210);
   }
 }
 
@@ -2578,8 +2602,13 @@ function handleBack() {
 function onEnterScreen(screenId) {
   if (screenId === "letter") startLetterTypewriter();
   else if (screenId === "song") mountSongEmbed();
-  else if (screenId === "flowers") restartBouquetBloom();
-  else if (screenId === "table") startTableLanterns();
+  else if (screenId === "flowers") {
+    restartBouquetBloom();
+    preloadFlowerLanternPhotos();
+    if (areAllFlowersOpened()) startFlowerLanterns();
+  } else if (screenId === "table") {
+    startTableLanterns();
+  }
 
   const heading = screens[screenId].querySelector("h1, h2");
   if (heading) {
@@ -3299,10 +3328,11 @@ function revealFlowerNote(index) {
   if (isNew) AudioFX.playBloom();
   updateFlowerProgress();
 
-  // Trigger a lush petal shower + sweet message when all 6 roses have been opened
+  // Trigger a lush petal shower + floating photo lanterns when all 6 roses have been opened
   if (!wasAllOpen && appState.openedFlowers.size >= total) {
     World.triggerPetalShower(6.5);
     AudioFX.playChime();
+    startFlowerLanterns();
   }
 }
 
@@ -4178,7 +4208,7 @@ function initDiningTable() {
   }
 }
 
-/* ---------- Dining Table Flying Polaroid Lanterns ---------- */
+/* ---------- Dining Table Flying Polaroid Lanterns (independent from Flowers) ---------- */
 const TABLE_LANTERN_PHOTOS = [
   "assets/a449bddb-e325-4434-8ff8-3d0a8599f2fe.jpg",
   "assets/c19a54fd-b980-48b4-8aca-e71b321131f3.jpg",
@@ -4191,6 +4221,7 @@ const TABLE_LANTERN_PHOTOS = [
 ];
 
 const TABLE_LANTERN_COLORS = ["pink", "aqua", "gold"];
+const TABLE_LANTERN_INTERVAL_MS = 4000;
 
 const tableLanternState = {
   active: false,
@@ -4207,16 +4238,7 @@ const tableLanternState = {
 };
 
 function getTableLanternMaxCount() {
-  return window.matchMedia("(max-width: 767px)").matches ? 2 : 4;
-}
-
-function shuffleArray(arr) {
-  const copy = arr.slice();
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
+  return window.matchMedia("(max-width: 767px)").matches ? 2 : 3;
 }
 
 function preloadTableLanternPhotos() {
@@ -4254,6 +4276,15 @@ function preloadTableLanternPhotos() {
   return tableLanternState.preloadPromise;
 }
 
+function shuffleTableLanternArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 function nextTableLanternPhoto() {
   const readySources = TABLE_LANTERN_PHOTOS.filter((src) => {
     const entry = tableLanternState.preloaded.get(src);
@@ -4262,7 +4293,7 @@ function nextTableLanternPhoto() {
   const pool = readySources.length > 0 ? readySources : TABLE_LANTERN_PHOTOS;
 
   if (tableLanternState.deck.length === 0) {
-    tableLanternState.deck = shuffleArray(pool);
+    tableLanternState.deck = shuffleTableLanternArray(pool);
     if (
       tableLanternState.deck.length > 1 &&
       tableLanternState.deck[tableLanternState.deck.length - 1] === tableLanternState.lastPhoto
@@ -4291,23 +4322,28 @@ function nextTableLanternColor() {
   return picked;
 }
 
-function pickTableLanternX(vw, itemWidth, swayPad) {
-  const minX = Math.max(8, swayPad * 0.5);
-  const maxX = Math.max(minX + 1, vw - itemWidth - Math.max(8, swayPad * 0.5));
-  const used = Array.from(tableLanternState.activeItems).map((item) => item.x);
-
-  let bestX = minX + Math.random() * (maxX - minX);
-  let bestScore = -1;
-  for (let i = 0; i < 6; i++) {
-    const candidate = minX + Math.random() * (maxX - minX);
-    if (used.length === 0) return candidate;
-    const minDist = Math.min(...used.map((ux) => Math.abs(ux - candidate)));
-    if (minDist > bestScore) {
-      bestScore = minDist;
-      bestX = candidate;
-    }
+function pickTableLanternLane(maxCount) {
+  const occupied = new Set(Array.from(tableLanternState.activeItems).map((item) => item.lane));
+  const free = [];
+  for (let i = 0; i < maxCount; i++) {
+    if (!occupied.has(i)) free.push(i);
   }
-  return bestX;
+  if (free.length === 0) return -1;
+  return free[Math.floor(Math.random() * free.length)];
+}
+
+function getTableLanternLaneX(vw, lane, maxCount, itemWidth, swayMag) {
+  const edgePad = 10;
+  const usableW = Math.max(itemWidth, vw - edgePad * 2);
+  const laneW = usableW / maxCount;
+  const laneStart = edgePad + lane * laneW;
+  const laneInnerPad = Math.max(4, swayMag + 2);
+  const minX = laneStart + laneInnerPad;
+  const maxX = laneStart + laneW - itemWidth - laneInnerPad;
+  if (maxX <= minX) {
+    return laneStart + (laneW - itemWidth) * 0.5;
+  }
+  return minX + Math.random() * (maxX - minX);
 }
 
 function scheduleTableLanternTimer(fn, ms, runId) {
@@ -4320,7 +4356,7 @@ function scheduleTableLanternTimer(fn, ms, runId) {
   return id;
 }
 
-function scheduleNextTableLanternSpawn(runId, delayMs) {
+function scheduleNextTableLanternSpawn(runId, delayMs = TABLE_LANTERN_INTERVAL_MS) {
   if (!tableLanternState.active || tableLanternState.runId !== runId) return;
   if (tableLanternState.spawnTimer) {
     clearTimeout(tableLanternState.spawnTimer);
@@ -4329,15 +4365,12 @@ function scheduleNextTableLanternSpawn(runId, delayMs) {
   tableLanternState.spawnTimer = setTimeout(() => {
     tableLanternState.spawnTimer = null;
     if (!tableLanternState.active || tableLanternState.runId !== runId) return;
-    if (document.hidden) return;
+    if (document.hidden || appState.currentScreen !== "table") return;
 
-    const maxCount = getTableLanternMaxCount();
-    if (tableLanternState.activeItems.size < maxCount) {
+    if (tableLanternState.activeItems.size < getTableLanternMaxCount()) {
       spawnTableLantern(runId);
     }
-    const isPhone = maxCount <= 2;
-    const nextDelay = isPhone ? 1500 + Math.random() * 1400 : 950 + Math.random() * 1150;
-    scheduleNextTableLanternSpawn(runId, nextDelay);
+    scheduleNextTableLanternSpawn(runId, TABLE_LANTERN_INTERVAL_MS);
   }, delayMs);
 }
 
@@ -4349,11 +4382,15 @@ function removeTableLantern(item) {
 
 function spawnTableLantern(runId) {
   if (!tableLanternState.active || tableLanternState.runId !== runId) return;
+  if (appState.currentScreen !== "table") return;
   const layer = document.getElementById("table-lantern-layer");
   if (!layer) return;
 
   const maxCount = getTableLanternMaxCount();
   if (tableLanternState.activeItems.size >= maxCount) return;
+
+  const lane = pickTableLanternLane(maxCount);
+  if (lane === -1) return;
 
   const isPhone = maxCount <= 2;
   const vw = layer.clientWidth || window.innerWidth;
@@ -4363,24 +4400,27 @@ function spawnTableLantern(runId) {
   const entry = tableLanternState.preloaded.get(src);
   const ratio = entry && entry.width > 0 && entry.height > 0 ? entry.width / entry.height : 1;
 
-  // Balance visual area across portrait, square, and landscape photos with zero cropping
-  const baseWidth = isPhone ? 52 + Math.random() * 14 : 68 + Math.random() * 24;
-  const sizeNorm = Math.min(1, Math.max(0, (baseWidth - (isPhone ? 52 : 68)) / (isPhone ? 14 : 24)));
-  const photoW = Math.round(Math.max(46, Math.min(106, baseWidth * Math.pow(ratio, 0.32))));
-  const photoH = Math.round(photoW / ratio);
+  const swayMag = isPhone ? 6 + Math.random() * 4 : 8 + Math.random() * 5;
+  const laneW = Math.max(80, (vw - 20) / maxCount);
+  const maxPolaroidW = Math.max(44, Math.floor(laneW - swayMag * 2 - 12));
+
+  // Balance visual size across portrait, square, and landscape photos with zero cropping
+  const baseWidth = isPhone ? 54 + Math.random() * 12 : 70 + Math.random() * 18;
   const framePad = isPhone ? 3 : 4;
   const chinPad = isPhone ? 8 : 10;
+  const maxPhotoW = Math.max(36, maxPolaroidW - framePad * 2);
+  const photoW = Math.round(Math.max(36, Math.min(100, maxPhotoW, baseWidth * Math.pow(ratio, 0.32))));
+  const photoH = Math.round(photoW / ratio);
   const polaroidW = photoW + framePad * 2;
   const lanternW = Math.round(Math.max(22, Math.min(34, polaroidW * 0.36)));
   const lanternH = Math.round(lanternW * 1.28);
   const stringH = isPhone ? 8 + Math.round(Math.random() * 4) : 10 + Math.round(Math.random() * 6);
   const totalH = lanternH + stringH + photoH + framePad + chinPad;
 
-  const swayMag = isPhone ? 10 + Math.random() * 10 : 14 + Math.random() * 14;
-  const x = pickTableLanternX(vw, polaroidW, swayMag);
+  const x = getTableLanternLaneX(vw, lane, maxCount, polaroidW, swayMag);
   const horizonHeight = Math.min(vh * 0.325, 286);
   const skyBottom = vh - horizonHeight;
-  const maxOp = (0.78 + sizeNorm * 0.16).toFixed(2);
+  const maxOp = (0.8 + Math.random() * 0.14).toFixed(2);
 
   const el = document.createElement("div");
   el.className = `table-sky-lantern table-sky-lantern--${color}`;
@@ -4421,22 +4461,26 @@ function spawnTableLantern(runId) {
   el.appendChild(stringEl);
   el.appendChild(polaroid);
 
-  const item = { el, x };
+  const item = { el, x, lane };
   tableLanternState.activeItems.add(item);
 
   if (prefersReducedMotion) {
     el.classList.add("is-reduced");
-    const hudRect = document.querySelector("#screen-table .table-hud-card")?.getBoundingClientRect();
     const layerRect = layer.getBoundingClientRect();
-    const hudBottom = hudRect ? Math.max(0, hudRect.bottom - layerRect.top) : vh * 0.24;
-    const minY = hudBottom + 8;
+    const hudRect = document.querySelector("#screen-table .table-hud-card")?.getBoundingClientRect();
+    const finaleCard = document.getElementById("table-finale-card");
+    const finaleRect = finaleCard && !finaleCard.hidden ? finaleCard.getBoundingClientRect() : null;
+    const topCardBottom = Math.max(
+      hudRect ? hudRect.bottom - layerRect.top : vh * 0.24,
+      finaleRect ? finaleRect.bottom - layerRect.top : 0
+    );
+    const minY = topCardBottom + 8;
     const maxY = Math.max(minY + 4, skyBottom - totalH - 6);
     const y = minY + Math.random() * Math.max(0, maxY - minY);
     el.style.top = `${Math.round(y)}px`;
     el.style.opacity = "0";
     layer.appendChild(el);
 
-    // Double rAF ensures opacity transition triggers reliably after insertion
     requestAnimationFrame(() => {
       if (!tableLanternState.active || tableLanternState.runId !== runId) return;
       requestAnimationFrame(() => {
@@ -4445,33 +4489,32 @@ function spawnTableLantern(runId) {
       });
     });
 
-    const holdMs = 3200 + Math.random() * 1600;
     scheduleTableLanternTimer(() => {
       el.style.opacity = "0";
-      scheduleTableLanternTimer(() => removeTableLantern(item), 1500, runId);
-    }, holdMs, runId);
+      scheduleTableLanternTimer(() => removeTableLantern(item), 1300, runId);
+    }, 3000, runId);
     return;
   }
 
-  // Rising lantern drifting across the sky from just behind the tablecloth horizon
-  const startY = skyBottom - Math.round(totalH * 0.12) + Math.round(Math.random() * 18);
-  const endY = Math.round(-totalH * 0.15 + Math.random() * Math.max(16, vh * 0.08));
+  // Calm upward drift (~8 seconds) from behind the tablecloth horizon with gentle sway & slight tilt
+  const startY = Math.round(skyBottom - totalH * 0.12 + Math.random() * 14);
+  const endY = Math.round(-totalH * 0.18 + Math.random() * Math.max(16, vh * 0.06));
   const riseDist = endY - startY;
-  const durMs = Math.round((isPhone ? 11500 : 12000) + (1 - sizeNorm) * 4200 + Math.random() * 2000);
+  const durMs = Math.round(7600 + Math.random() * 800);
   const dir = Math.random() > 0.5 ? 1 : -1;
 
-  el.style.top = `${Math.round(startY)}px`;
+  el.style.top = `${startY}px`;
   el.style.setProperty("--rise", `${riseDist}px`);
   el.style.setProperty("--dur", `${durMs}ms`);
-  el.style.setProperty("--sway1", `${(dir * swayMag * (0.75 + Math.random() * 0.45)).toFixed(1)}px`);
-  el.style.setProperty("--sway2", `${(-dir * swayMag * (0.65 + Math.random() * 0.5)).toFixed(1)}px`);
-  el.style.setProperty("--sway3", `${(dir * swayMag * (0.7 + Math.random() * 0.45)).toFixed(1)}px`);
-  el.style.setProperty("--sway4", `${(-dir * swayMag * (0.35 + Math.random() * 0.4)).toFixed(1)}px`);
-  el.style.setProperty("--r0", `${(-dir * (2 + Math.random() * 2.5)).toFixed(1)}deg`);
-  el.style.setProperty("--r1", `${(dir * (2.2 + Math.random() * 2.8)).toFixed(1)}deg`);
-  el.style.setProperty("--r2", `${(-dir * (1.8 + Math.random() * 2.6)).toFixed(1)}deg`);
-  el.style.setProperty("--r3", `${(dir * (2 + Math.random() * 2.6)).toFixed(1)}deg`);
-  el.style.setProperty("--r4", `${(-dir * (1.4 + Math.random() * 2)).toFixed(1)}deg`);
+  el.style.setProperty("--sway1", `${(dir * swayMag * (0.7 + Math.random() * 0.3)).toFixed(1)}px`);
+  el.style.setProperty("--sway2", `${(-dir * swayMag * (0.6 + Math.random() * 0.3)).toFixed(1)}px`);
+  el.style.setProperty("--sway3", `${(dir * swayMag * (0.65 + Math.random() * 0.3)).toFixed(1)}px`);
+  el.style.setProperty("--sway4", `${(-dir * swayMag * (0.3 + Math.random() * 0.25)).toFixed(1)}px`);
+  el.style.setProperty("--r0", `${(-dir * (1.2 + Math.random() * 1.1)).toFixed(1)}deg`);
+  el.style.setProperty("--r1", `${(dir * (1.2 + Math.random() * 1.4)).toFixed(1)}deg`);
+  el.style.setProperty("--r2", `${(-dir * (1.1 + Math.random() * 1.3)).toFixed(1)}deg`);
+  el.style.setProperty("--r3", `${(dir * (1.2 + Math.random() * 1.3)).toFixed(1)}deg`);
+  el.style.setProperty("--r4", `${(-dir * (0.8 + Math.random() * 1.0)).toFixed(1)}deg`);
   el.classList.add("is-floating");
 
   el.addEventListener(
@@ -4483,8 +4526,7 @@ function spawnTableLantern(runId) {
   );
 
   layer.appendChild(el);
-  // Safety cleanup in case animationend is skipped (e.g. backgrounded tab on iOS)
-  scheduleTableLanternTimer(() => removeTableLantern(item), durMs + 1200, runId);
+  scheduleTableLanternTimer(() => removeTableLantern(item), durMs + 1000, runId);
 }
 
 function handleTableLanternVisibility() {
@@ -4494,12 +4536,13 @@ function handleTableLanternVisibility() {
       clearTimeout(tableLanternState.spawnTimer);
       tableLanternState.spawnTimer = null;
     }
-  } else {
-    scheduleNextTableLanternSpawn(tableLanternState.runId, 450 + Math.random() * 450);
+  } else if (appState.currentScreen === "table") {
+    scheduleNextTableLanternSpawn(tableLanternState.runId, TABLE_LANTERN_INTERVAL_MS);
   }
 }
 
 function startTableLanterns() {
+  if (appState.currentScreen !== "table") return;
   stopTableLanterns();
   tableLanternState.active = true;
   const runId = ++tableLanternState.runId;
@@ -4511,11 +4554,9 @@ function startTableLanterns() {
 
   preloadTableLanternPhotos().finally(() => {
     if (!tableLanternState.active || tableLanternState.runId !== runId) return;
-    if (document.hidden) return;
+    if (document.hidden || appState.currentScreen !== "table") return;
     spawnTableLantern(runId);
-    const maxCount = getTableLanternMaxCount();
-    const firstFollow = maxCount <= 2 ? 1200 + Math.random() * 700 : 850 + Math.random() * 650;
-    scheduleNextTableLanternSpawn(runId, firstFollow);
+    scheduleNextTableLanternSpawn(runId, TABLE_LANTERN_INTERVAL_MS);
   });
 }
 
@@ -4530,6 +4571,372 @@ function stopTableLanterns() {
   tableLanternState.timers = [];
   tableLanternState.activeItems.clear();
   const layer = document.getElementById("table-lantern-layer");
+  if (layer) layer.innerHTML = "";
+}
+
+/* ---------- Flowers Screen Flying Polaroid Lanterns (after all 6 roses open) ---------- */
+const FLOWER_LANTERN_PHOTOS = [
+  "assets/a449bddb-e325-4434-8ff8-3d0a8599f2fe.jpg",
+  "assets/c19a54fd-b980-48b4-8aca-e71b321131f3.jpg",
+  "assets/eb84964e-d672-4f63-9f96-0c71fb873a9f.jpg",
+  "assets/6fb1d0e1-fb0c-4d1b-b094-233cc91e6b6a.jpg",
+  "assets/e1.jpg",
+  "assets/e2.jpg",
+  "assets/e3.jpg",
+  "assets/e4.jpg"
+];
+
+const FLOWER_LANTERN_COLORS = ["pink", "aqua", "gold"];
+const FLOWER_LANTERN_INTERVAL_MS = 4000;
+
+const flowerLanternState = {
+  active: false,
+  runId: 0,
+  timers: [],
+  spawnTimer: null,
+  activeItems: new Set(),
+  deck: [],
+  lastPhoto: "",
+  lastColor: "",
+  preloadPromise: null,
+  preloaded: new Map(), // src -> { img, width, height, ready }
+  visibilityBound: false
+};
+
+function areAllFlowersOpened() {
+  const total = Math.min((CONFIG.flowers || []).length, 6);
+  return total > 0 && appState.openedFlowers.size >= total;
+}
+
+function getFlowerLanternMaxCount() {
+  return window.matchMedia("(max-width: 767px)").matches ? 2 : 3;
+}
+
+function shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function preloadFlowerLanternPhotos() {
+  if (flowerLanternState.preloadPromise) return flowerLanternState.preloadPromise;
+
+  const jobs = FLOWER_LANTERN_PHOTOS.map(
+    (src) =>
+      new Promise((resolve) => {
+        const img = new Image();
+        img.decoding = "async";
+        const entry = { img, width: 1, height: 1, ready: false };
+        flowerLanternState.preloaded.set(src, entry);
+
+        const done = (ok) => {
+          if (ok && img.naturalWidth > 0 && img.naturalHeight > 0) {
+            entry.width = img.naturalWidth;
+            entry.height = img.naturalHeight;
+            entry.ready = true;
+          }
+          if (ok && typeof img.decode === "function") {
+            img.decode().catch(() => {}).finally(resolve);
+          } else {
+            resolve();
+          }
+        };
+
+        img.addEventListener("load", () => done(true), { once: true });
+        img.addEventListener("error", () => done(false), { once: true });
+        img.src = src;
+        if (img.complete && img.naturalWidth > 0) done(true);
+      })
+  );
+
+  flowerLanternState.preloadPromise = Promise.all(jobs);
+  return flowerLanternState.preloadPromise;
+}
+
+function nextFlowerLanternPhoto() {
+  const readySources = FLOWER_LANTERN_PHOTOS.filter((src) => {
+    const entry = flowerLanternState.preloaded.get(src);
+    return entry && entry.ready;
+  });
+  const pool = readySources.length > 0 ? readySources : FLOWER_LANTERN_PHOTOS;
+
+  if (flowerLanternState.deck.length === 0) {
+    flowerLanternState.deck = shuffleArray(pool);
+    if (
+      flowerLanternState.deck.length > 1 &&
+      flowerLanternState.deck[flowerLanternState.deck.length - 1] === flowerLanternState.lastPhoto
+    ) {
+      const swapIdx = Math.floor(Math.random() * (flowerLanternState.deck.length - 1));
+      const lastIdx = flowerLanternState.deck.length - 1;
+      [flowerLanternState.deck[swapIdx], flowerLanternState.deck[lastIdx]] = [
+        flowerLanternState.deck[lastIdx],
+        flowerLanternState.deck[swapIdx]
+      ];
+    }
+  }
+
+  let src = flowerLanternState.deck.pop();
+  if (!readySources.includes(src) && readySources.length > 0) {
+    src = readySources[0];
+  }
+  flowerLanternState.lastPhoto = src;
+  return src;
+}
+
+function nextFlowerLanternColor() {
+  const choices = FLOWER_LANTERN_COLORS.filter((c) => c !== flowerLanternState.lastColor);
+  const picked = choices[Math.floor(Math.random() * choices.length)] || FLOWER_LANTERN_COLORS[0];
+  flowerLanternState.lastColor = picked;
+  return picked;
+}
+
+function pickFlowerLanternLane(maxCount) {
+  const occupied = new Set(Array.from(flowerLanternState.activeItems).map((item) => item.lane));
+  const free = [];
+  for (let i = 0; i < maxCount; i++) {
+    if (!occupied.has(i)) free.push(i);
+  }
+  if (free.length === 0) return -1;
+  return free[Math.floor(Math.random() * free.length)];
+}
+
+function getFlowerLanternLaneX(vw, lane, maxCount, itemWidth, swayMag) {
+  const edgePad = 10;
+  const usableW = Math.max(itemWidth, vw - edgePad * 2);
+  const laneW = usableW / maxCount;
+  const laneStart = edgePad + lane * laneW;
+  const laneInnerPad = Math.max(4, swayMag + 2);
+  const minX = laneStart + laneInnerPad;
+  const maxX = laneStart + laneW - itemWidth - laneInnerPad;
+  if (maxX <= minX) {
+    return laneStart + (laneW - itemWidth) * 0.5;
+  }
+  return minX + Math.random() * (maxX - minX);
+}
+
+function scheduleFlowerLanternTimer(fn, ms, runId) {
+  const id = setTimeout(() => {
+    flowerLanternState.timers = flowerLanternState.timers.filter((t) => t !== id);
+    if (!flowerLanternState.active || flowerLanternState.runId !== runId) return;
+    fn();
+  }, ms);
+  flowerLanternState.timers.push(id);
+  return id;
+}
+
+function scheduleNextFlowerLanternSpawn(runId, delayMs = FLOWER_LANTERN_INTERVAL_MS) {
+  if (!flowerLanternState.active || flowerLanternState.runId !== runId) return;
+  if (flowerLanternState.spawnTimer) {
+    clearTimeout(flowerLanternState.spawnTimer);
+    flowerLanternState.spawnTimer = null;
+  }
+  flowerLanternState.spawnTimer = setTimeout(() => {
+    flowerLanternState.spawnTimer = null;
+    if (!flowerLanternState.active || flowerLanternState.runId !== runId) return;
+    if (document.hidden || appState.currentScreen !== "flowers") return;
+
+    if (flowerLanternState.activeItems.size < getFlowerLanternMaxCount()) {
+      spawnFlowerLantern(runId);
+    }
+    scheduleNextFlowerLanternSpawn(runId, FLOWER_LANTERN_INTERVAL_MS);
+  }, delayMs);
+}
+
+function removeFlowerLantern(item) {
+  if (!flowerLanternState.activeItems.has(item)) return;
+  flowerLanternState.activeItems.delete(item);
+  item.el.remove();
+}
+
+function spawnFlowerLantern(runId) {
+  if (!flowerLanternState.active || flowerLanternState.runId !== runId) return;
+  if (appState.currentScreen !== "flowers") return;
+  const layer = document.getElementById("flower-lantern-layer");
+  if (!layer) return;
+
+  const maxCount = getFlowerLanternMaxCount();
+  if (flowerLanternState.activeItems.size >= maxCount) return;
+
+  const lane = pickFlowerLanternLane(maxCount);
+  if (lane === -1) return;
+
+  const isPhone = maxCount <= 2;
+  const layerRect = layer.getBoundingClientRect();
+  const vw = layer.clientWidth || window.innerWidth;
+  const layerH = layer.clientHeight || window.innerHeight;
+  const visTop = Math.max(0, -layerRect.top);
+  const visH = Math.max(240, Math.min(window.innerHeight, layerH - visTop));
+
+  const src = nextFlowerLanternPhoto();
+  const color = nextFlowerLanternColor();
+  const entry = flowerLanternState.preloaded.get(src);
+  const ratio = entry && entry.width > 0 && entry.height > 0 ? entry.width / entry.height : 1;
+
+  const swayMag = isPhone ? 6 + Math.random() * 4 : 8 + Math.random() * 5;
+  const laneW = Math.max(80, (vw - 20) / maxCount);
+  const maxPolaroidW = Math.max(44, Math.floor(laneW - swayMag * 2 - 12));
+
+  // Balance visual size across portrait, square, and landscape photos with zero cropping
+  const baseWidth = isPhone ? 58 + Math.random() * 12 : 74 + Math.random() * 18;
+  const framePad = isPhone ? 3 : 4;
+  const chinPad = isPhone ? 8 : 10;
+  const maxPhotoW = Math.max(36, maxPolaroidW - framePad * 2);
+  const photoW = Math.round(Math.max(36, Math.min(104, maxPhotoW, baseWidth * Math.pow(ratio, 0.32))));
+  const photoH = Math.round(photoW / ratio);
+  const polaroidW = photoW + framePad * 2;
+  const lanternW = Math.round(Math.max(22, Math.min(34, polaroidW * 0.36)));
+  const lanternH = Math.round(lanternW * 1.28);
+  const stringH = isPhone ? 8 + Math.round(Math.random() * 4) : 10 + Math.round(Math.random() * 6);
+  const totalH = lanternH + stringH + photoH + framePad + chinPad;
+
+  const x = getFlowerLanternLaneX(vw, lane, maxCount, polaroidW, swayMag);
+  const maxOp = (0.82 + Math.random() * 0.12).toFixed(2);
+
+  const el = document.createElement("div");
+  el.className = `flower-sky-lantern flower-sky-lantern--${color}`;
+  el.style.left = `${x.toFixed(1)}px`;
+  el.style.setProperty("--fl-pw", `${polaroidW}px`);
+  el.style.setProperty("--fl-lw", `${lanternW}px`);
+  el.style.setProperty("--fl-lh", `${lanternH}px`);
+  el.style.setProperty("--fl-str", `${stringH}px`);
+  el.style.setProperty("--fl-flicker", `${(1.25 + Math.random() * 0.85).toFixed(2)}s`);
+  el.style.setProperty("--max-op", maxOp);
+
+  const lantern = document.createElement("div");
+  lantern.className = "fl-lantern";
+  lantern.innerHTML =
+    '<div class="fl-lantern-glow"></div>' +
+    '<div class="fl-lantern-body"><div class="fl-flame"></div></div>' +
+    '<div class="fl-lantern-rim"></div>';
+
+  const stringEl = document.createElement("div");
+  stringEl.className = "fl-string";
+
+  const polaroid = document.createElement("div");
+  polaroid.className = "fl-polaroid";
+  polaroid.style.padding = `${framePad}px ${framePad}px ${chinPad}px`;
+
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "";
+  img.decoding = "async";
+  img.draggable = false;
+  if (entry && entry.ready) {
+    img.width = entry.width;
+    img.height = entry.height;
+  }
+  polaroid.appendChild(img);
+
+  el.appendChild(lantern);
+  el.appendChild(stringEl);
+  el.appendChild(polaroid);
+
+  const item = { el, x, lane };
+  flowerLanternState.activeItems.add(item);
+
+  if (prefersReducedMotion) {
+    el.classList.add("is-reduced");
+    const minY = visTop + 68;
+    const maxY = Math.max(minY + 4, visTop + visH - totalH - 18);
+    const y = minY + Math.random() * Math.max(0, maxY - minY);
+    el.style.top = `${Math.round(y)}px`;
+    el.style.opacity = "0";
+    layer.appendChild(el);
+
+    requestAnimationFrame(() => {
+      if (!flowerLanternState.active || flowerLanternState.runId !== runId) return;
+      requestAnimationFrame(() => {
+        if (!flowerLanternState.active || flowerLanternState.runId !== runId) return;
+        el.style.opacity = maxOp;
+      });
+    });
+
+    scheduleFlowerLanternTimer(() => {
+      el.style.opacity = "0";
+      scheduleFlowerLanternTimer(() => removeFlowerLantern(item), 1300, runId);
+    }, 3000, runId);
+    return;
+  }
+
+  // Calm upward float (~8 seconds) with a gentle sway and slight tilt
+  const startY = Math.round(visTop + visH + 12);
+  const endY = Math.round(visTop - totalH - 18);
+  const riseDist = endY - startY;
+  const durMs = Math.round(7600 + Math.random() * 800);
+  const dir = Math.random() > 0.5 ? 1 : -1;
+
+  el.style.top = `${startY}px`;
+  el.style.setProperty("--rise", `${riseDist}px`);
+  el.style.setProperty("--dur", `${durMs}ms`);
+  el.style.setProperty("--sway1", `${(dir * swayMag * (0.7 + Math.random() * 0.3)).toFixed(1)}px`);
+  el.style.setProperty("--sway2", `${(-dir * swayMag * (0.6 + Math.random() * 0.3)).toFixed(1)}px`);
+  el.style.setProperty("--sway3", `${(dir * swayMag * (0.65 + Math.random() * 0.3)).toFixed(1)}px`);
+  el.style.setProperty("--sway4", `${(-dir * swayMag * (0.3 + Math.random() * 0.25)).toFixed(1)}px`);
+  el.style.setProperty("--r0", `${(-dir * (1.2 + Math.random() * 1.1)).toFixed(1)}deg`);
+  el.style.setProperty("--r1", `${(dir * (1.2 + Math.random() * 1.4)).toFixed(1)}deg`);
+  el.style.setProperty("--r2", `${(-dir * (1.1 + Math.random() * 1.3)).toFixed(1)}deg`);
+  el.style.setProperty("--r3", `${(dir * (1.2 + Math.random() * 1.3)).toFixed(1)}deg`);
+  el.style.setProperty("--r4", `${(-dir * (0.8 + Math.random() * 1.0)).toFixed(1)}deg`);
+  el.classList.add("is-floating");
+
+  el.addEventListener(
+    "animationend",
+    (e) => {
+      if (e.animationName === "flowerLanternFloat") removeFlowerLantern(item);
+    },
+    { once: true }
+  );
+
+  layer.appendChild(el);
+  // Safety cleanup if animationend is skipped (e.g. backgrounded tab on iOS)
+  scheduleFlowerLanternTimer(() => removeFlowerLantern(item), durMs + 1000, runId);
+}
+
+function handleFlowerLanternVisibility() {
+  if (!flowerLanternState.active) return;
+  if (document.hidden) {
+    if (flowerLanternState.spawnTimer) {
+      clearTimeout(flowerLanternState.spawnTimer);
+      flowerLanternState.spawnTimer = null;
+    }
+  } else if (appState.currentScreen === "flowers" && areAllFlowersOpened()) {
+    scheduleNextFlowerLanternSpawn(flowerLanternState.runId, FLOWER_LANTERN_INTERVAL_MS);
+  }
+}
+
+function startFlowerLanterns() {
+  if (appState.currentScreen !== "flowers" || !areAllFlowersOpened()) return;
+  stopFlowerLanterns();
+  flowerLanternState.active = true;
+  const runId = ++flowerLanternState.runId;
+
+  if (!flowerLanternState.visibilityBound) {
+    flowerLanternState.visibilityBound = true;
+    document.addEventListener("visibilitychange", handleFlowerLanternVisibility);
+  }
+
+  preloadFlowerLanternPhotos().finally(() => {
+    if (!flowerLanternState.active || flowerLanternState.runId !== runId) return;
+    if (document.hidden || appState.currentScreen !== "flowers") return;
+    spawnFlowerLantern(runId);
+    scheduleNextFlowerLanternSpawn(runId, FLOWER_LANTERN_INTERVAL_MS);
+  });
+}
+
+function stopFlowerLanterns() {
+  flowerLanternState.active = false;
+  flowerLanternState.runId++;
+  if (flowerLanternState.spawnTimer) {
+    clearTimeout(flowerLanternState.spawnTimer);
+    flowerLanternState.spawnTimer = null;
+  }
+  flowerLanternState.timers.forEach((id) => clearTimeout(id));
+  flowerLanternState.timers = [];
+  flowerLanternState.activeItems.clear();
+  const layer = document.getElementById("flower-lantern-layer");
   if (layer) layer.innerHTML = "";
 }
 
