@@ -569,6 +569,182 @@ const AudioFX = {
       src.start(now, Math.random());
       src.stop(now + 2.85);
     });
+  },
+
+  playCorkPop() {
+    const v = this.vol(0.16);
+    if (v <= 0.001 || !this.sfxGain) return;
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Resonant cork "thook-pop!" chirp
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(195, now);
+    osc.frequency.exponentialRampToValueAtTime(640, now + 0.045);
+    osc.frequency.exponentialRampToValueAtTime(140, now + 0.11);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(v, now + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+    osc.connect(g);
+    g.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.14);
+
+    // Crisp airy pop burst & fizz
+    if (this.noiseBuffer) {
+      const n = ctx.createBufferSource();
+      n.buffer = this.noiseBuffer;
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(1750, now + 0.02);
+      bp.frequency.exponentialRampToValueAtTime(3400, now + 0.28);
+      bp.Q.setValueAtTime(1.4, now + 0.02);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.0001, now);
+      ng.gain.linearRampToValueAtTime(v * 0.55, now + 0.022);
+      ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+      n.connect(bp);
+      bp.connect(ng);
+      ng.connect(this.sfxGain);
+      n.start(now + 0.01, Math.random() * 0.4, 0.38);
+    }
+  },
+
+  playWinePour(durationSec = 1.05) {
+    const v = this.vol(0.065);
+    if (v <= 0.001 || !this.sfxGain) return;
+    const ctx = this.ctx;
+    if (!ctx || !this.noiseBuffer) return;
+    const now = ctx.currentTime;
+    const dur = Math.max(0.4, Math.min(2.0, durationSec));
+
+    const src = ctx.createBufferSource();
+    src.buffer = this.noiseBuffer;
+    src.loop = true;
+    const bp = ctx.createBiquadFilter();
+    bp.type = "bandpass";
+    bp.frequency.setValueAtTime(620, now);
+    bp.frequency.linearRampToValueAtTime(1180, now + dur * 0.72);
+    bp.frequency.linearRampToValueAtTime(1480, now + dur);
+    bp.Q.setValueAtTime(2.0, now);
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(v, now + 0.12);
+    g.gain.linearRampToValueAtTime(v * 0.85, now + dur * 0.82);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+    src.connect(bp);
+    bp.connect(g);
+    g.connect(this.sfxGain);
+    src.start(now, Math.random() * 0.5);
+    src.stop(now + dur + 0.04);
+
+    // Subtle fizzy micro-bubbles
+    const count = 6;
+    for (let i = 0; i < count; i++) {
+      const t = now + 0.18 + (i / count) * (dur * 0.8) + Math.random() * 0.06;
+      const bOsc = ctx.createOscillator();
+      const bGain = ctx.createGain();
+      bOsc.type = "sine";
+      const base = 1100 + Math.random() * 900;
+      bOsc.frequency.setValueAtTime(base, t);
+      bOsc.frequency.exponentialRampToValueAtTime(base * 1.45, t + 0.045);
+      bGain.gain.setValueAtTime(0.0001, t);
+      bGain.gain.linearRampToValueAtTime(v * 0.18, t + 0.008);
+      bGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+      bOsc.connect(bGain);
+      bGain.connect(this.sfxGain);
+      bOsc.start(t);
+      bOsc.stop(t + 0.06);
+    }
+  },
+
+  playGlassClink() {
+    const v = this.vol(0.095);
+    if (v <= 0.001 || !this.sfxGain) return;
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Crystalline champagne flute partials
+    [
+      { freq: 2340, amp: 0.72, decay: 0.95 },
+      { freq: 3790, amp: 0.45, decay: 0.65 },
+      { freq: 5180, amp: 0.24, decay: 0.42 },
+      { freq: 2368, amp: 0.28, decay: 0.82 }
+    ].forEach((p) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(p.freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(v * p.amp, now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+      osc.connect(g);
+      g.connect(this.sfxGain);
+      osc.start(now);
+      osc.stop(now + p.decay + 0.03);
+    });
+  },
+
+  playGrapePop(step = 1) {
+    const v = this.vol(0.075);
+    if (v <= 0.001 || !this.sfxGain) return;
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Soft juicy pop
+    const pop = ctx.createOscillator();
+    const pg = ctx.createGain();
+    pop.type = "sine";
+    pop.frequency.setValueAtTime(340, now);
+    pop.frequency.exponentialRampToValueAtTime(760, now + 0.04);
+    pg.gain.setValueAtTime(0.0001, now);
+    pg.gain.linearRampToValueAtTime(v, now + 0.008);
+    pg.gain.exponentialRampToValueAtTime(0.0001, now + 0.085);
+    pop.connect(pg);
+    pg.connect(this.sfxGain);
+    pop.start(now);
+    pop.stop(now + 0.09);
+
+    // Ascending gentle sparkle chime along a warm pentatonic scale
+    const notes = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
+    const freq = notes[(Math.max(1, step) - 1) % notes.length];
+    const bell = ctx.createOscillator();
+    const bg = ctx.createGain();
+    bell.type = "triangle";
+    bell.frequency.setValueAtTime(freq, now + 0.015);
+    bg.gain.setValueAtTime(0.0001, now + 0.015);
+    bg.gain.linearRampToValueAtTime(v * 0.42, now + 0.03);
+    bg.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+    bell.connect(bg);
+    bg.connect(this.sfxGain);
+    bell.start(now + 0.015);
+    bell.stop(now + 0.36);
+  },
+
+  playFruitBoing() {
+    const v = this.vol(0.06);
+    if (v <= 0.001 || !this.sfxGain) return;
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(392, now);
+    osc.frequency.exponentialRampToValueAtTime(622, now + 0.09);
+    osc.frequency.exponentialRampToValueAtTime(523.25, now + 0.22);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.linearRampToValueAtTime(v, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+    osc.connect(g);
+    g.connect(this.sfxGain);
+    osc.start(now);
+    osc.stop(now + 0.3);
   }
 };
 
@@ -2303,7 +2479,8 @@ const screens = {
   letter: document.getElementById("screen-letter"),
   flowers: document.getElementById("screen-flowers"),
   song: document.getElementById("screen-song"),
-  wishes: document.getElementById("screen-wishes")
+  wishes: document.getElementById("screen-wishes"),
+  table: document.getElementById("screen-table")
 };
 
 function goToScreen(nextId, options = {}) {
@@ -2316,6 +2493,7 @@ function goToScreen(nextId, options = {}) {
   if (prevId === "song") stopSongPlayback();
   if (nextId === "song") AudioFX.setSongPlaying(true);
   if (prevId === "letter") clearLetterTimer();
+  if (prevId === "table") clearTableTimers();
   if (prevId === "flowers") {
     World.roseBursts = [];
     World.petalShowerTimer = 0;
@@ -3375,7 +3553,7 @@ function updateSoundButtonUI() {
 function isInteractiveTarget(target) {
   if (!target || !target.closest) return false;
   return Boolean(
-    target.closest("button, a, input, textarea, select, iframe, .paper-card, .song-player-card, .finale-card, .photo-frame, .photo-strip, .bloom, #wish-sky, #tap-to-begin-overlay")
+    target.closest("button, a, input, textarea, select, iframe, .paper-card, .song-player-card, .finale-card, .photo-frame, .photo-strip, .bloom, #wish-sky, #tap-to-begin-overlay, .table-interactive, .table-hud-card, .table-finale-card")
   );
 }
 
@@ -3416,7 +3594,10 @@ function initEvents() {
   });
 
   document.getElementById("btn-celebrate")?.addEventListener("click", triggerCelebrateFinale);
-  document.getElementById("btn-close-finale")?.addEventListener("click", closeFinaleOverlay);
+  document.getElementById("btn-close-finale")?.addEventListener("click", () => {
+    closeFinaleOverlay();
+    goToScreen("table");
+  });
 
   document.getElementById("btn-skip-letter")?.addEventListener("click", finishLetterTyping);
   document.getElementById("btn-replay-letter")?.addEventListener("click", startLetterTypewriter);
@@ -3510,6 +3691,486 @@ function initEvents() {
 }
 
 /* =====================================================================
+   SCREEN 7: INTERACTIVE NEW YEAR'S EVE DINING TABLE
+   ===================================================================== */
+const TABLE_GRAPE_LINES = [
+  "That first smile of yours really caught me off guard.",
+  "You make even ordinary days feel a little lighter, Princess.",
+  "I still look forward to every message from you.",
+  "Your laugh is honestly one of my favorite sounds.",
+  "I admire how kind and grounded you are.",
+  "No rush at all—I just love getting to know the real you.",
+  "If 2027 gets busy, I hope I'm still a calm place for you.",
+  "Even the little details about you matter to me.",
+  "I'd gladly listen to your stories over dinner like this.",
+  "Thank you for letting me show up for you, sincerely.",
+  "You deserve someone patient, loyal, and sure about you.",
+  "One last sweet wish, straight from the heart…"
+];
+
+const TABLE_FRUIT_WISHES = {
+  apple: "Apple — Wishing you strong health and gentle energy all through 2027.",
+  orange: "Orange — Here's to bright luck and open doors finding you this year.",
+  pear: "Pear — May your days be filled with easy laughs and quiet joy.",
+  kiwi: "Kiwi — Wishing you abundance in every dream you're working toward.",
+  melon: "Melon — May 2027 bring you sweetness in every moment, big and small."
+};
+
+const tableState = {
+  bottlePopped: false,
+  isPouring: false,
+  glassesFilled: false,
+  isClinking: false,
+  eatenGrapes: new Set(),
+  timers: [],
+  pourRaf: null
+};
+
+function scheduleTableTimer(fn, ms) {
+  const id = setTimeout(() => {
+    tableState.timers = tableState.timers.filter((t) => t !== id);
+    fn();
+  }, ms);
+  tableState.timers.push(id);
+  return id;
+}
+
+function clearTableTimers() {
+  tableState.timers.forEach((id) => clearTimeout(id));
+  tableState.timers = [];
+  if (tableState.pourRaf) {
+    cancelAnimationFrame(tableState.pourRaf);
+    tableState.pourRaf = null;
+  }
+  tableState.isPouring = false;
+  tableState.isClinking = false;
+  const bottle = document.getElementById("table-bottle");
+  const stream = document.getElementById("tbl-pour-stream");
+  const glasses = document.getElementById("table-glasses");
+  if (bottle) bottle.classList.remove("is-tilting-1", "is-tilting-2", "is-nudge");
+  if (stream) {
+    stream.setAttribute("opacity", "0");
+    stream.setAttribute("d", "");
+  }
+  if (glasses) glasses.classList.remove("is-clinking");
+}
+
+function setTableMessage(text, tone = "") {
+  const el = document.getElementById("table-message");
+  if (!el) return;
+  el.textContent = text;
+  el.classList.remove("is-cheers", "is-wish", "is-pop");
+  if (tone) el.classList.add(`is-${tone}`);
+  if (!prefersReducedMotion) {
+    void el.offsetWidth;
+    el.classList.add("is-pop");
+  }
+}
+
+function updateTableCounter() {
+  const counter = document.getElementById("table-grape-counter");
+  if (!counter) return;
+  counter.textContent = `${tableState.eatenGrapes.size} of 12`;
+}
+
+function getElementCenter(el) {
+  if (!el) return { x: window.innerWidth * 0.5, y: window.innerHeight * 0.6 };
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 };
+}
+
+function spawnTableParticles(x, y, options = {}) {
+  if (prefersReducedMotion) return;
+  const layer = document.getElementById("table-fx-layer");
+  if (!layer) return;
+
+  const {
+    count = 14,
+    colors = ["#85CED1", "#F7A8C4", "#F6E3B0", "#FFF8EE"],
+    spreadX = 90,
+    minY = -120,
+    maxY = -30,
+    shape = "confetti",
+    duration = 880
+  } = options;
+
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement("span");
+    p.className = "tbl-particle";
+    const size = shape === "confetti" ? 5 + Math.random() * 5 : 4 + Math.random() * 4.5;
+    p.style.left = `${x}px`;
+    p.style.top = `${y}px`;
+    p.style.width = `${size}px`;
+    p.style.height = shape === "confetti" ? `${size * 0.55}px` : `${size}px`;
+    p.style.borderRadius = shape === "confetti" ? "2px" : "999px";
+    const color = colors[i % colors.length];
+    p.style.background = color;
+    p.style.boxShadow = shape === "sparkle" ? `0 0 8px ${color}` : "none";
+    const dx = (Math.random() - 0.5) * 2 * spreadX;
+    const dy = minY + Math.random() * (maxY - minY);
+    p.style.setProperty("--dx", `${dx.toFixed(1)}px`);
+    p.style.setProperty("--dy", `${dy.toFixed(1)}px`);
+    p.style.setProperty("--rot", `${((Math.random() - 0.5) * 520).toFixed(0)}deg`);
+    p.style.setProperty("--dur", `${Math.round(duration + Math.random() * 260)}ms`);
+    layer.appendChild(p);
+    scheduleTableTimer(() => p.remove(), duration + 320);
+  }
+}
+
+function spawnTableHearts(count = 18) {
+  if (prefersReducedMotion) return;
+  const layer = document.getElementById("table-fx-layer");
+  if (!layer) return;
+  const glyphs = ["💗", "💖", "✨", "💕", "🩷"];
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement("span");
+    el.className = "tbl-heart";
+    el.textContent = glyphs[i % glyphs.length];
+    const startX = w * (0.14 + Math.random() * 0.72);
+    const startY = h * (0.58 + Math.random() * 0.2);
+    el.style.left = `${startX.toFixed(1)}px`;
+    el.style.top = `${startY.toFixed(1)}px`;
+    el.style.setProperty("--sz", `${16 + Math.round(Math.random() * 14)}px`);
+    el.style.setProperty("--dx", `${((Math.random() - 0.5) * 110).toFixed(0)}px`);
+    el.style.setProperty("--dy", `${(-150 - Math.random() * 140).toFixed(0)}px`);
+    el.style.setProperty("--dur", `${Math.round(1800 + Math.random() * 1200)}ms`);
+    layer.appendChild(el);
+    scheduleTableTimer(() => el.remove(), 3200);
+  }
+}
+
+function setGlassFill(idx, frac) {
+  const clamped = Math.max(0, Math.min(1, frac));
+  const rect = document.getElementById(`tbl-liquid-${idx}`);
+  const meniscus = document.getElementById(`tbl-meniscus-${idx}`);
+  const bubbles = document.getElementById(`tbl-bubbles-${idx}`);
+  const maxH = 34;
+  const baseY = 132;
+  const h = maxH * clamped;
+  if (rect) {
+    rect.setAttribute("y", String((baseY - h).toFixed(1)));
+    rect.setAttribute("height", String(h.toFixed(1)));
+  }
+  if (meniscus) {
+    meniscus.setAttribute("cy", String((baseY - h).toFixed(1)));
+    meniscus.setAttribute("opacity", clamped > 0.04 ? "0.92" : "0");
+    meniscus.setAttribute("rx", String((6 + clamped * 5.2).toFixed(1)));
+  }
+  if (bubbles) {
+    bubbles.setAttribute("opacity", clamped > 0.25 ? "1" : "0");
+  }
+}
+
+function animateGlassFill(idx, from, to, durationMs) {
+  if (prefersReducedMotion || durationMs <= 0) {
+    setGlassFill(idx, to);
+    return;
+  }
+  const start = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / durationMs);
+    const eased = 1 - Math.pow(1 - t, 2);
+    setGlassFill(idx, from + (to - from) * eased);
+    if (t < 1) {
+      tableState.pourRaf = requestAnimationFrame(step);
+    } else {
+      tableState.pourRaf = null;
+    }
+  };
+  tableState.pourRaf = requestAnimationFrame(step);
+}
+
+function handleBottleTap() {
+  if (tableState.isPouring) return;
+  const bottle = document.getElementById("table-bottle");
+  const cork = document.getElementById("tbl-cork");
+  const stream = document.getElementById("tbl-pour-stream");
+  if (!bottle || !cork) return;
+
+  if (tableState.bottlePopped && tableState.glassesFilled) {
+    // Gentle top-up sparkle if already poured
+    AudioFX.playWinePour(0.55);
+    if (!prefersReducedMotion) {
+      bottle.classList.remove("is-nudge");
+      void bottle.getBoundingClientRect();
+      bottle.classList.add("is-nudge");
+    }
+    const g1 = document.getElementById("tbl-glass-1");
+    const g2 = document.getElementById("tbl-glass-2");
+    const p1 = getElementCenter(g1);
+    const p2 = getElementCenter(g2);
+    spawnTableParticles(p1.x, p1.y - 24, { count: 7, colors: ["#FFF8EE", "#F7A8C4", "#F6E3B0"], shape: "sparkle", spreadX: 28, minY: -55, maxY: -15 });
+    spawnTableParticles(p2.x, p2.y - 24, { count: 7, colors: ["#FFF8EE", "#85CED1", "#F6E3B0"], shape: "sparkle", spreadX: 28, minY: -55, maxY: -15 });
+    setTableMessage("Sparkling and ready — tap a glass for a toast!", "cheers");
+    return;
+  }
+
+  tableState.bottlePopped = true;
+  tableState.isPouring = true;
+  cork.classList.add("is-popped");
+  AudioFX.playCorkPop();
+
+  const bCenter = getElementCenter(bottle);
+  spawnTableParticles(bCenter.x, bCenter.y - 68, {
+    count: 26,
+    colors: ["#85CED1", "#F7A8C4", "#F6E3B0", "#E8C97E", "#FFF8EE"],
+    spreadX: 110,
+    minY: -155,
+    maxY: -35,
+    shape: "confetti",
+    duration: 1050
+  });
+  setTableMessage("Pop! Pouring a glass for both of us…", "cheers");
+
+  if (prefersReducedMotion) {
+    setGlassFill(1, 0.86);
+    setGlassFill(2, 0.86);
+    tableState.glassesFilled = true;
+    tableState.isPouring = false;
+    setTableMessage("Both glasses poured! Tap a glass for Cheers!", "cheers");
+    return;
+  }
+
+  // Tilt to glass 1 and pour
+  scheduleTableTimer(() => {
+    bottle.classList.add("is-tilting-1");
+    scheduleTableTimer(() => {
+      if (stream) {
+        stream.setAttribute("d", "M197 60 Q206 70 207 120");
+        stream.setAttribute("opacity", "0.9");
+      }
+      AudioFX.playWinePour(0.85);
+      animateGlassFill(1, 0, 0.86, 760);
+    }, 340);
+
+    // Move to glass 2 and pour
+    scheduleTableTimer(() => {
+      if (stream) stream.setAttribute("opacity", "0");
+      bottle.classList.remove("is-tilting-1");
+      bottle.classList.add("is-tilting-2");
+      scheduleTableTimer(() => {
+        if (stream) {
+          stream.setAttribute("d", "M255 60 Q264 70 265 120");
+          stream.setAttribute("opacity", "0.9");
+        }
+        AudioFX.playWinePour(0.85);
+        animateGlassFill(2, 0, 0.86, 760);
+      }, 300);
+    }, 1180);
+
+    // Set bottle back upright
+    scheduleTableTimer(() => {
+      if (stream) {
+        stream.setAttribute("opacity", "0");
+        stream.setAttribute("d", "");
+      }
+      bottle.classList.remove("is-tilting-2");
+      tableState.glassesFilled = true;
+      tableState.isPouring = false;
+      setTableMessage("Both glasses poured! Tap a glass to cheers ✨", "cheers");
+    }, 2300);
+  }, 420);
+}
+
+function handleGlassesTap() {
+  if (tableState.isClinking) return;
+  const glasses = document.getElementById("table-glasses");
+  const spark = document.getElementById("tbl-clink-spark");
+  if (!glasses) return;
+
+  tableState.isClinking = true;
+  AudioFX.playGlassClink();
+  setTableMessage("Cheers to 2027!", "cheers");
+
+  if (!prefersReducedMotion) {
+    glasses.classList.add("is-clinking");
+    if (spark) {
+      spark.classList.remove("is-spark");
+      void spark.getBoundingClientRect();
+      spark.classList.add("is-spark");
+    }
+    const c = getElementCenter(glasses);
+    spawnTableParticles(c.x, c.y - 34, {
+      count: 18,
+      colors: ["#FFF8EE", "#F6E3B0", "#F7A8C4", "#85CED1"],
+      spreadX: 74,
+      minY: -96,
+      maxY: -12,
+      shape: "sparkle",
+      duration: 850
+    });
+    scheduleTableTimer(() => {
+      glasses.classList.remove("is-clinking");
+      tableState.isClinking = false;
+    }, 460);
+  } else {
+    tableState.isClinking = false;
+  }
+}
+
+function handleFruitTap(fruitEl) {
+  const kind = fruitEl.getAttribute("data-fruit");
+  const wish = TABLE_FRUIT_WISHES[kind];
+  if (!wish) return;
+
+  AudioFX.playFruitBoing();
+  setTableMessage(wish, "wish");
+
+  if (!prefersReducedMotion) {
+    fruitEl.classList.remove("is-bouncing");
+    void fruitEl.getBoundingClientRect();
+    fruitEl.classList.add("is-bouncing");
+    const c = getElementCenter(fruitEl);
+    spawnTableParticles(c.x, c.y - 10, {
+      count: 8,
+      colors: ["#F6E3B0", "#85CED1", "#F7A8C4", "#FFF8EE"],
+      spreadX: 44,
+      minY: -62,
+      maxY: -16,
+      shape: "sparkle",
+      duration: 680
+    });
+    scheduleTableTimer(() => fruitEl.classList.remove("is-bouncing"), 600);
+  }
+}
+
+function handleGrapeTap(grapeEl) {
+  const num = Number(grapeEl.getAttribute("data-grape"));
+  if (!num || tableState.eatenGrapes.has(num)) return;
+
+  tableState.eatenGrapes.add(num);
+  const count = tableState.eatenGrapes.size;
+  grapeEl.setAttribute("aria-disabled", "true");
+  grapeEl.tabIndex = -1;
+
+  AudioFX.playGrapePop(count);
+
+  const c = getElementCenter(grapeEl);
+  spawnTableParticles(c.x, c.y, {
+    count: 11,
+    colors: ["#F7A8C4", "#D084C2", "#F6E3B0", "#85CED1", "#FFF8EE"],
+    spreadX: 52,
+    minY: -68,
+    maxY: 16,
+    shape: "sparkle",
+    duration: 720
+  });
+
+  if (prefersReducedMotion) {
+    grapeEl.classList.add("is-eaten");
+  } else {
+    grapeEl.classList.add("is-eating");
+    scheduleTableTimer(() => {
+      grapeEl.classList.remove("is-eating");
+      grapeEl.classList.add("is-eaten");
+    }, 310);
+  }
+
+  updateTableCounter();
+  const grapeShadow = document.getElementById("tbl-grape-shadow");
+  if (grapeShadow) {
+    grapeShadow.setAttribute("opacity", String(Math.max(0.08, 1 - count / 12).toFixed(2)));
+  }
+  const line = TABLE_GRAPE_LINES[count - 1] || "Sweet wish made.";
+  setTableMessage(line, "");
+
+  if (count >= 12) {
+    triggerTableGrapesFinale();
+  }
+}
+
+function triggerTableGrapesFinale() {
+  const finaleCard = document.getElementById("table-finale-card");
+  scheduleTableTimer(() => {
+    if (finaleCard) {
+      finaleCard.hidden = false;
+      const againBtn = document.getElementById("btn-table-again");
+      if (againBtn) againBtn.focus({ preventScroll: true });
+    }
+    AudioFX.playChime();
+    spawnTableHearts(22);
+
+    // Heart & firework celebration in the live sky behind the table
+    if (!prefersReducedMotion && World) {
+      World.triggerGrandFinale(5.0);
+      const w = World.width || window.innerWidth;
+      const h = World.horizonY || window.innerHeight * 0.42;
+      World.launchRocket(w * 0.5, h * 0.34, { size: 1.45, shell: "heart" });
+      scheduleTableTimer(() => {
+        World.launchRocket(w * 0.28, h * 0.28, { size: 1.25, shell: "heart" });
+      }, 360);
+      scheduleTableTimer(() => {
+        World.launchRocket(w * 0.72, h * 0.3, { size: 1.25, shell: "heart" });
+      }, 680);
+    }
+  }, prefersReducedMotion ? 20 : 420);
+}
+
+function resetDiningTable() {
+  clearTableTimers();
+  tableState.bottlePopped = false;
+  tableState.glassesFilled = false;
+  tableState.eatenGrapes.clear();
+
+  const cork = document.getElementById("tbl-cork");
+  if (cork) cork.classList.remove("is-popped");
+  setGlassFill(1, 0);
+  setGlassFill(2, 0);
+
+  document.querySelectorAll("#table-grapes .tbl-grape").forEach((g) => {
+    g.classList.remove("is-eating", "is-eaten");
+    g.removeAttribute("aria-disabled");
+    g.tabIndex = 0;
+  });
+
+  const finaleCard = document.getElementById("table-finale-card");
+  if (finaleCard) finaleCard.hidden = true;
+
+  const grapeShadow = document.getElementById("tbl-grape-shadow");
+  if (grapeShadow) grapeShadow.setAttribute("opacity", "1");
+
+  const fxLayer = document.getElementById("table-fx-layer");
+  if (fxLayer) fxLayer.innerHTML = "";
+
+  updateTableCounter();
+  setTableMessage("Tap the bottle, glasses, fruits, or grapes ✨", "");
+}
+
+function bindTableButton(el, handler) {
+  if (!el) return;
+  el.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (AudioFX.enabled && AudioFX.hasBegun && AudioFX.ctx && AudioFX.ctx.state !== "running") {
+      AudioFX.unlock();
+    }
+    handler(el);
+  });
+  el.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      e.stopPropagation();
+      handler(el);
+    }
+  });
+}
+
+function initDiningTable() {
+  bindTableButton(document.getElementById("table-bottle"), handleBottleTap);
+  bindTableButton(document.getElementById("table-glasses"), handleGlassesTap);
+  document.querySelectorAll("#screen-table .tbl-fruit").forEach((fruit) => {
+    bindTableButton(fruit, handleFruitTap);
+  });
+  document.querySelectorAll("#table-grapes .tbl-grape").forEach((grape) => {
+    bindTableButton(grape, handleGrapeTap);
+  });
+  document.getElementById("btn-table-again")?.addEventListener("click", resetDiningTable);
+  updateTableCounter();
+}
+
+/* =====================================================================
    INIT
    ===================================================================== */
 function init() {
@@ -3522,6 +4183,7 @@ function init() {
   buildFlowerNotes();
   buildSongScreen();
   updateWishesUI();
+  initDiningTable();
   initTiltCards();
   initEvents();
 

@@ -2448,3 +2448,492 @@ body[data-screen="song"] .sky-scrim {
     transform: none !important;
   }
 }
+
+/* ==================== SCREEN 7: NEW YEAR'S EVE DINING TABLE ==================== */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+body[data-screen="table"] {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+body[data-screen="table"] .sky-scrim {
+  background:
+    linear-gradient(180deg, rgba(6, 13, 25, 0.34) 0%, rgba(8, 16, 30, 0.08) 42%, rgba(6, 12, 24, 0.44) 100%);
+}
+
+.screen--table {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  justify-content: flex-start;
+  padding: 0;
+}
+
+.table-fx-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 45;
+}
+
+.table-layout {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding:
+    calc(60px + env(safe-area-inset-top))
+    max(10px, env(safe-area-inset-right))
+    max(6px, env(safe-area-inset-bottom))
+    max(10px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.table-hud-card {
+  width: 100%;
+  max-width: 520px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(10, 24, 42, 0.72) 0%, rgba(28, 62, 78, 0.64) 60%, rgba(92, 48, 72, 0.64) 100%);
+  border: 1.5px solid rgba(246, 227, 176, 0.48);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 14px 36px rgba(4, 10, 20, 0.42),
+    0 0 24px rgba(133, 206, 209, 0.16);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  text-align: center;
+  pointer-events: auto;
+  flex-shrink: 0;
+}
+
+.table-intro-text {
+  margin: 0;
+  font-size: clamp(0.76rem, 3.1vw, 0.9rem);
+  line-height: 1.35;
+  color: rgba(255, 248, 238, 0.95);
+  max-width: 44ch;
+}
+
+.table-status-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.table-counter {
+  flex-shrink: 0;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--navy);
+  background: linear-gradient(135deg, var(--gold-light) 0%, var(--pink-soft) 52%, var(--aqua-soft) 100%);
+  box-shadow: 0 0 12px rgba(246, 227, 176, 0.36);
+}
+
+.table-message {
+  margin: 0;
+  font-size: clamp(0.77rem, 3.1vw, 0.88rem);
+  line-height: 1.28;
+  color: var(--gold-light);
+  font-weight: 500;
+  text-align: left;
+  min-height: 1.3em;
+  transition: opacity 0.25s var(--ease-out), transform 0.25s var(--ease-out);
+}
+
+.table-message.is-cheers {
+  color: var(--pink-soft);
+  font-weight: 700;
+}
+
+.table-message.is-wish {
+  color: var(--aqua-soft);
+}
+
+.table-message.is-pop {
+  animation: tableMsgPop 0.32s var(--ease-out);
+}
+
+.table-finale-card {
+  width: 100%;
+  max-width: 500px;
+  margin-top: 6px;
+  padding: 12px 16px;
+  border-radius: 20px;
+  background: linear-gradient(155deg, rgba(11, 24, 42, 0.82) 0%, rgba(36, 74, 92, 0.76) 56%, rgba(128, 72, 102, 0.78) 100%);
+  border: 1.8px solid rgba(246, 227, 176, 0.82);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow:
+    0 18px 44px rgba(4, 10, 20, 0.5),
+    0 0 32px rgba(247, 168, 196, 0.32);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  pointer-events: auto;
+  flex-shrink: 0;
+  animation: wishReveal 0.45s var(--ease-out) both;
+}
+
+.table-finale-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(0.84rem, 3.4vw, 0.98rem);
+  line-height: 1.42;
+  color: var(--cream);
+}
+
+.table-again-btn {
+  min-height: 46px;
+  min-width: 118px;
+  padding: 0 26px;
+  flex-shrink: 0;
+}
+
+.table-sky-gap {
+  flex: 1 1 auto;
+  min-height: 16px;
+  width: 100%;
+  pointer-events: none;
+}
+
+.table-stage {
+  position: relative;
+  width: min(100%, 540px);
+  flex: 0 0 auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.table-cloth-horizon {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: min(32.5dvh, 286px);
+  background: linear-gradient(180deg, rgba(22, 54, 72, 0.94) 0%, #102638 24%, #091624 72%, #050D17 100%);
+  border-top: 2px solid rgba(133, 206, 209, 0.28);
+  box-shadow: 0 -10px 32px rgba(6, 14, 26, 0.42);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.table-svg {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: auto;
+  max-height: 62dvh;
+  display: block;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Interactive SVG elements */
+.table-interactive {
+  cursor: pointer;
+  pointer-events: auto;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.table-interactive:focus-visible {
+  filter: drop-shadow(0 0 6px #FFF1C6) drop-shadow(0 0 12px #85CED1);
+}
+
+/* Candles flicker */
+.tbl-flame {
+  animation: tblFlameFlicker 1.9s ease-in-out infinite;
+}
+
+.tbl-flame--delay {
+  animation-delay: -0.75s;
+}
+
+.tbl-candle-halo {
+  animation: tblHaloPulse 2.8s ease-in-out infinite;
+}
+
+/* Bottle & cork animations */
+.tbl-bottle {
+  transform-box: view-box;
+  transform-origin: 114px 168px;
+  transition: transform 0.45s var(--ease-out);
+}
+
+.tbl-bottle.is-tilting-1 {
+  transform: translate(-11px, -24px) rotate(48deg);
+}
+
+.tbl-bottle.is-tilting-2 {
+  transform: translate(47px, -24px) rotate(48deg);
+}
+
+.tbl-bottle.is-nudge {
+  animation: tblSoftBounce 0.42s var(--ease-out);
+}
+
+.tbl-cork {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.65s ease;
+}
+
+.tbl-cork.is-popped {
+  transform: translate(-34px, -110px) rotate(-210deg);
+  opacity: 0;
+}
+
+/* Pour stream */
+.tbl-pour-stream {
+  transition: opacity 0.18s ease;
+}
+
+/* Glasses clink */
+.tbl-glass {
+  transition: transform 0.36s var(--ease-out);
+}
+
+.tbl-glass--left {
+  transform-origin: 207px 172px;
+}
+
+.tbl-glass--right {
+  transform-origin: 265px 172px;
+}
+
+.tbl-glasses.is-clinking .tbl-glass--left {
+  transform: translateX(15px) rotate(7deg);
+}
+
+.tbl-glasses.is-clinking .tbl-glass--right {
+  transform: translateX(-15px) rotate(-7deg);
+}
+
+.tbl-bubbles {
+  animation: tblBubblesRise 1.9s linear infinite;
+}
+
+.tbl-bubbles--delay {
+  animation-delay: -0.9s;
+}
+
+.tbl-clink-spark.is-spark {
+  animation: tblClinkFlash 0.68s var(--ease-out) forwards;
+}
+
+/* Grapes */
+.tbl-grape {
+  transition: opacity 0.25s var(--ease-out), transform 0.28s var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tbl-grape:not(.is-eaten):hover {
+    filter: brightness(1.16) drop-shadow(0 0 8px rgba(247, 168, 196, 0.72));
+  }
+  .tbl-fruit:hover {
+    filter: brightness(1.12) drop-shadow(0 0 8px rgba(246, 227, 176, 0.65));
+  }
+  .tbl-bottle:hover,
+  .tbl-glasses:hover {
+    filter: drop-shadow(0 0 10px rgba(246, 227, 176, 0.45));
+  }
+}
+
+.tbl-grape.is-eating {
+  animation: tblGrapePop 0.3s var(--ease-out) forwards;
+  pointer-events: none;
+}
+
+.tbl-grape.is-eaten {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.2);
+}
+
+/* Fruits bounce */
+.tbl-fruit.is-bouncing {
+  animation: tblFruitBounce 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Floating particle effects (confetti, juice sparkles, hearts) */
+.tbl-particle {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: tblParticleFly var(--dur, 900ms) cubic-bezier(0.18, 0.85, 0.32, 1) forwards;
+}
+
+.tbl-heart {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: var(--sz, 20px);
+  line-height: 1;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: tblHeartFloat var(--dur, 2400ms) ease-out forwards;
+}
+
+/* Compact phone optimization (iPhone SE 375x667) */
+@media (max-height: 700px) {
+  .table-layout {
+    padding-top: calc(56px + env(safe-area-inset-top));
+    padding-left: max(0px, env(safe-area-inset-right));
+    padding-right: max(0px, env(safe-area-inset-left));
+  }
+  .table-hud-card {
+    width: calc(100% - 16px);
+    padding: 8px 12px;
+    gap: 5px;
+    border-radius: 15px;
+  }
+  .table-finale-card {
+    width: calc(100% - 16px);
+    padding: 8px 12px;
+    gap: 6px;
+    margin-top: 5px;
+  }
+  .table-finale-text {
+    font-size: 0.81rem;
+    line-height: 1.34;
+  }
+  .table-svg {
+    max-height: 58dvh;
+  }
+}
+
+@keyframes tblFlameFlicker {
+  0%, 100% { transform: scale(1, 1) rotate(-1.5deg); opacity: 0.96; }
+  30% { transform: scale(0.95, 1.08) rotate(2deg); opacity: 1; }
+  65% { transform: scale(1.04, 0.94) rotate(-2.5deg); opacity: 0.9; }
+}
+
+@keyframes tblHaloPulse {
+  0%, 100% { opacity: 0.82; }
+  50% { opacity: 1; }
+}
+
+@keyframes tblBubblesRise {
+  0% { transform: translateY(4px); opacity: 0.25; }
+  20% { opacity: 0.9; }
+  100% { transform: translateY(-20px); opacity: 0; }
+}
+
+@keyframes tblClinkFlash {
+  0% { opacity: 0; transform: scale(0.3) rotate(-20deg); }
+  28% { opacity: 1; transform: scale(1.25) rotate(8deg); }
+  100% { opacity: 0; transform: scale(1.65) rotate(28deg); }
+}
+
+@keyframes tblGrapePop {
+  0% { transform: scale(1); opacity: 1; }
+  38% { transform: scale(1.24); opacity: 0.95; }
+  100% { transform: scale(0.15); opacity: 0; }
+}
+
+@keyframes tblFruitBounce {
+  0% { transform: translateY(0) scale(1, 1); }
+  22% { transform: translateY(-16px) scale(0.94, 1.1); }
+  48% { transform: translateY(0) scale(1.09, 0.92); }
+  72% { transform: translateY(-7px) scale(0.98, 1.03); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes tblSoftBounce {
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-5px) scale(1.03); }
+}
+
+@keyframes tblMsgPop {
+  0% { opacity: 0.35; transform: translateY(3px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes tblParticleFly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate(0, 0) rotate(0deg) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, -60px)) rotate(var(--rot, 180deg)) scale(0.35);
+  }
+}
+
+@keyframes tblHeartFloat {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(0, 0) scale(0.5);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, -50%) translate(calc(var(--dx, 0px) * 0.2), -24px) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) translate(var(--dx, 0px), var(--dy, -190px)) scale(0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tbl-flame,
+  .tbl-candle-halo,
+  .tbl-bubbles,
+  .tbl-clink-spark.is-spark,
+  .tbl-fruit.is-bouncing,
+  .tbl-bottle.is-nudge,
+  .tbl-message.is-pop,
+  .table-finale-card,
+  .tbl-particle,
+  .tbl-heart {
+    animation: none !important;
+  }
+  .tbl-bottle,
+  .tbl-cork,
+  .tbl-glass,
+  .tbl-grape {
+    transition: none !important;
+  }
+  .tbl-cork.is-popped {
+    opacity: 0;
+    transform: none;
+  }
+  .tbl-grape.is-eating,
+  .tbl-grape.is-eaten {
+    opacity: 0;
+    transform: none;
+  }
+}

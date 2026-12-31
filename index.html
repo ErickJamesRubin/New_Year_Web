@@ -808,6 +808,666 @@
         <ul id="wishes-list" class="wishes-list" aria-live="polite" aria-label="Revealed wishes for 2027"></ul>
       </div>
     </section>
+
+    <!-- ==================== SCREEN 7: NEW YEAR'S EVE DINING TABLE ==================== -->
+    <section id="screen-table" class="screen screen--table" aria-labelledby="table-title" hidden>
+      <!-- Local particles layer (cork confetti, bubbles, sparkles, juice pops, hearts) -->
+      <div id="table-fx-layer" class="table-fx-layer" aria-hidden="true"></div>
+
+      <div class="table-layout">
+        <!-- Upper story card floating over the night sky -->
+        <header class="table-hud-card" aria-live="polite">
+          <h2 id="table-title" class="sr-only">New Year's Eve Dining Table</h2>
+          <p id="table-intro-text" class="table-intro-text">
+            Here in the Philippines, some say eating 12 grapes at New Year might bring you a partner this year 🍇
+          </p>
+
+          <div class="table-status-row" id="table-status-row">
+            <span id="table-grape-counter" class="table-counter" aria-label="Grapes eaten">0 of 12</span>
+            <p id="table-message" class="table-message">Tap the bottle, glasses, fruits, or grapes ✨</p>
+          </div>
+        </header>
+
+        <!-- Finale message after all 12 grapes are eaten -->
+        <div id="table-finale-card" class="table-finale-card" role="status" aria-live="polite" hidden>
+          <p class="table-finale-text">12 grapes done, Princess. I hope 2027 brings you someone who truly cares... and I hope I get the chance to be him. - Erick</p>
+          <button type="button" id="btn-table-again" class="pill-btn table-again-btn">Again</button>
+        </div>
+
+        <!-- Open sky window so live city skyline & fireworks shine behind the table -->
+        <div class="table-sky-gap" aria-hidden="true"></div>
+
+        <!-- Interactive Candlelit Table Scene -->
+        <div class="table-stage" id="table-stage">
+          <div class="table-cloth-horizon" aria-hidden="true"></div>
+          <svg
+            id="table-svg"
+            class="table-svg"
+            viewBox="0 0 375 352"
+            role="group"
+            aria-label="Candlelit New Year's Eve dining table with wine bottle, two glasses, and a platter with 12 grapes, apple, orange, pear, kiwi, and melon"
+          >
+            <defs>
+              <!-- Atmospheric candlelight halos -->
+              <radialGradient id="tblCandleHalo" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FFE6A8" stop-opacity="0.72" />
+                <stop offset="35%" stop-color="#F7B882" stop-opacity="0.32" />
+                <stop offset="70%" stop-color="#F7A8C4" stop-opacity="0.12" />
+                <stop offset="100%" stop-color="#F7A8C4" stop-opacity="0" />
+              </radialGradient>
+              <radialGradient id="tblFlameCore" cx="50%" cy="68%" r="55%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="38%" stop-color="#FFF2B5" />
+                <stop offset="75%" stop-color="#FFB15B" />
+                <stop offset="100%" stop-color="#F2718C" stop-opacity="0.4" />
+              </radialGradient>
+              <linearGradient id="tblWaxGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#D9C5AF" />
+                <stop offset="32%" stop-color="#FFF6E8" />
+                <stop offset="68%" stop-color="#F4DFC4" />
+                <stop offset="100%" stop-color="#B99E88" />
+              </linearGradient>
+              <linearGradient id="tblGoldGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFF1C6" />
+                <stop offset="35%" stop-color="#E8C97E" />
+                <stop offset="70%" stop-color="#B98D3B" />
+                <stop offset="100%" stop-color="#F4DAA0" />
+              </linearGradient>
+              <linearGradient id="tblGoldMetal" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#8C6726" />
+                <stop offset="28%" stop-color="#F6E3B0" />
+                <stop offset="55%" stop-color="#D5AD59" />
+                <stop offset="82%" stop-color="#FFF0C4" />
+                <stop offset="100%" stop-color="#7D581F" />
+              </linearGradient>
+
+              <!-- Tablecloth & Runner (Aqua / Pink / Gold velvet-silk theme) -->
+              <linearGradient id="tblClothGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#193A4D" />
+                <stop offset="22%" stop-color="#132B3D" />
+                <stop offset="68%" stop-color="#0B1B2B" />
+                <stop offset="100%" stop-color="#06101B" />
+              </linearGradient>
+              <linearGradient id="tblRunnerGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#5B334E" stop-opacity="0.72" />
+                <stop offset="22%" stop-color="#A65E7E" stop-opacity="0.78" />
+                <stop offset="50%" stop-color="#4B8E98" stop-opacity="0.74" />
+                <stop offset="78%" stop-color="#A65E7E" stop-opacity="0.78" />
+                <stop offset="100%" stop-color="#5B334E" stop-opacity="0.72" />
+              </linearGradient>
+              <radialGradient id="tblWarmPool" cx="50%" cy="46%" r="50%">
+                <stop offset="0%" stop-color="#F9D5A7" stop-opacity="0.28" />
+                <stop offset="55%" stop-color="#F7A8C4" stop-opacity="0.08" />
+                <stop offset="100%" stop-color="#85CED1" stop-opacity="0" />
+              </radialGradient>
+
+              <!-- Wine Bottle (deep emerald-aqua glass with gold foil) -->
+              <linearGradient id="tblBottleGlass" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#0A2326" />
+                <stop offset="18%" stop-color="#1F5F63" />
+                <stop offset="34%" stop-color="#61B6B9" />
+                <stop offset="48%" stop-color="#144549" />
+                <stop offset="78%" stop-color="#0A292E" />
+                <stop offset="92%" stop-color="#296D72" />
+                <stop offset="100%" stop-color="#081C20" />
+              </linearGradient>
+              <linearGradient id="tblBottleFoil" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#9A722B" />
+                <stop offset="28%" stop-color="#F7E4B1" />
+                <stop offset="54%" stop-color="#CFA24E" />
+                <stop offset="78%" stop-color="#FFF0C8" />
+                <stop offset="100%" stop-color="#7D581D" />
+              </linearGradient>
+              <linearGradient id="tblLabelGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFF8EE" />
+                <stop offset="60%" stop-color="#FBE8EE" />
+                <stop offset="100%" stop-color="#EFDCE2" />
+              </linearGradient>
+              <linearGradient id="tblCorkGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#7F5935" />
+                <stop offset="38%" stop-color="#C99C6B" />
+                <stop offset="72%" stop-color="#A87C4E" />
+                <stop offset="100%" stop-color="#6B4828" />
+              </linearGradient>
+
+              <!-- Wine Liquid & Pour Stream (Rosé-Gold Champagne) -->
+              <linearGradient id="tblWineLiquid" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#D97B9C" />
+                <stop offset="28%" stop-color="#F7A8C4" />
+                <stop offset="56%" stop-color="#F8CF99" />
+                <stop offset="82%" stop-color="#F7A8C4" />
+                <stop offset="100%" stop-color="#BE6283" />
+              </linearGradient>
+              <linearGradient id="tblWineSurface" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#FFF0D6" />
+                <stop offset="50%" stop-color="#FFD4E3" />
+                <stop offset="100%" stop-color="#F4C77B" />
+              </linearGradient>
+              <linearGradient id="tblGlassShade" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#CBEFF1" stop-opacity="0.48" />
+                <stop offset="18%" stop-color="#FFFFFF" stop-opacity="0.62" />
+                <stop offset="34%" stop-color="#FFFFFF" stop-opacity="0.08" />
+                <stop offset="72%" stop-color="#85CED1" stop-opacity="0.14" />
+                <stop offset="90%" stop-color="#F7A8C4" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.52" />
+              </linearGradient>
+
+              <!-- Clip paths for champagne inside the two bowls -->
+              <clipPath id="tblGlass1Clip">
+                <path d="M196 86 Q196 130 207 132 Q218 130 218 86 Z" />
+              </clipPath>
+              <clipPath id="tblGlass2Clip">
+                <path d="M254 86 Q254 130 265 132 Q276 130 276 86 Z" />
+              </clipPath>
+
+              <!-- Platter (Ivory pearl porcelain with aqua reflection & gold rim) -->
+              <radialGradient id="tblPlatterFace" cx="46%" cy="38%" r="62%">
+                <stop offset="0%" stop-color="#FFFBF3" />
+                <stop offset="48%" stop-color="#E6F4F5" />
+                <stop offset="82%" stop-color="#C9DDE4" />
+                <stop offset="100%" stop-color="#96B2BE" />
+              </radialGradient>
+              <linearGradient id="tblPlatterEdge" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#8F6A29" />
+                <stop offset="22%" stop-color="#F6E3B0" />
+                <stop offset="50%" stop-color="#C5E6E8" />
+                <stop offset="78%" stop-color="#F6E3B0" />
+                <stop offset="100%" stop-color="#825E20" />
+              </linearGradient>
+
+              <!-- Realistic Shaded Grapes (rich berry-rose-plum matching aqua/pink/gold theme) -->
+              <radialGradient id="tblGrapeGrad" cx="34%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#FFDCEB" />
+                <stop offset="22%" stop-color="#E08AB4" />
+                <stop offset="56%" stop-color="#8E3B72" />
+                <stop offset="86%" stop-color="#4A1A48" />
+                <stop offset="100%" stop-color="#2F0F33" />
+              </radialGradient>
+              <radialGradient id="tblGrapeGradAlt" cx="32%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#F7EAFF" />
+                <stop offset="24%" stop-color="#C47FB8" />
+                <stop offset="58%" stop-color="#763578" />
+                <stop offset="86%" stop-color="#3E1848" />
+                <stop offset="100%" stop-color="#270D30" />
+              </radialGradient>
+              <linearGradient id="tblLeafGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#94DDD1" />
+                <stop offset="50%" stop-color="#3D8A82" />
+                <stop offset="100%" stop-color="#1E4D4F" />
+              </linearGradient>
+
+              <!-- 5 Round Fruits -->
+              <radialGradient id="tblAppleGrad" cx="34%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#FFD4DC" />
+                <stop offset="22%" stop-color="#F06884" />
+                <stop offset="62%" stop-color="#B92A4C" />
+                <stop offset="100%" stop-color="#621028" />
+              </radialGradient>
+              <radialGradient id="tblOrangeGrad" cx="34%" cy="28%" r="72%">
+                <stop offset="0%" stop-color="#FFF0BD" />
+                <stop offset="26%" stop-color="#FFB957" />
+                <stop offset="68%" stop-color="#DF6E1E" />
+                <stop offset="100%" stop-color="#8A390B" />
+              </radialGradient>
+              <radialGradient id="tblPearGrad" cx="34%" cy="26%" r="74%">
+                <stop offset="0%" stop-color="#F9F7C8" />
+                <stop offset="30%" stop-color="#C9D97A" />
+                <stop offset="68%" stop-color="#7FA249" />
+                <stop offset="100%" stop-color="#415B25" />
+              </radialGradient>
+              <radialGradient id="tblKiwiShell" cx="35%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#BA9268" />
+                <stop offset="58%" stop-color="#7C5636" />
+                <stop offset="100%" stop-color="#482F1B" />
+              </radialGradient>
+              <radialGradient id="tblKiwiFlesh" cx="50%" cy="50%" r="52%">
+                <stop offset="0%" stop-color="#EBF7CE" />
+                <stop offset="22%" stop-color="#B7DF6B" />
+                <stop offset="76%" stop-color="#6CB26E" />
+                <stop offset="100%" stop-color="#3E7A52" />
+              </radialGradient>
+              <radialGradient id="tblMelonGrad" cx="34%" cy="28%" r="74%">
+                <stop offset="0%" stop-color="#FFF6D6" />
+                <stop offset="28%" stop-color="#EED28C" />
+                <stop offset="68%" stop-color="#B2B97B" />
+                <stop offset="100%" stop-color="#607352" />
+              </radialGradient>
+
+              <!-- Soft tabletop drop shadow filter -->
+              <filter id="tblSoftShadow" x="-25%" y="-25%" width="150%" height="160%">
+                <feGaussianBlur in="SourceAlpha" stdDeviation="3.2" />
+                <feOffset dx="0" dy="3" />
+                <feComponentTransfer>
+                  <feFuncA type="linear" slope="0.45" />
+                </feComponentTransfer>
+                <feMerge>
+                  <feMergeNode />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Candlelight sky/balcony ambient glow behind table -->
+            <ellipse cx="34" cy="104" rx="52" ry="52" fill="url(#tblCandleHalo)" class="tbl-candle-halo" />
+            <ellipse cx="341" cy="110" rx="50" ry="50" fill="url(#tblCandleHalo)" class="tbl-candle-halo" />
+
+            <!-- ===== TABLE SURFACE (perspective draped cloth) ===== -->
+            <g class="tbl-surface" aria-hidden="true">
+              <!-- Back balcony rail shadow line -->
+              <path d="M-24 166 Q187.5 154 399 166 L418 368 L-43 368 Z" fill="url(#tblClothGrad)" />
+              <!-- Subtle silk rim reflection of fireworks & aqua/pink sky -->
+              <path d="M-24 166 Q187.5 154 399 166 L399 175 Q187.5 163 -24 175 Z" fill="rgba(133, 206, 209, 0.28)" />
+              <!-- Pink/Aqua center runner with gold trim -->
+              <path d="M88 159 L287 159 L336 368 L39 368 Z" fill="url(#tblRunnerGrad)" />
+              <path d="M88 159 L39 368" stroke="rgba(246, 227, 176, 0.5)" stroke-width="1.3" fill="none" />
+              <path d="M287 159 L336 368" stroke="rgba(246, 227, 176, 0.5)" stroke-width="1.3" fill="none" />
+              <!-- Soft warm candle pools on tabletop -->
+              <ellipse cx="44" cy="182" rx="68" ry="22" fill="url(#tblWarmPool)" />
+              <ellipse cx="332" cy="184" rx="68" ry="22" fill="url(#tblWarmPool)" />
+              <!-- Subtle tablecloth fold highlights -->
+              <path d="M24 220 Q4 290 -10 368" stroke="rgba(133, 206, 209, 0.14)" stroke-width="8" fill="none" />
+              <path d="M352 220 Q372 290 385 368" stroke="rgba(247, 168, 196, 0.12)" stroke-width="8" fill="none" />
+              <!-- Foreground gold-rimmed tablecloth sparkle dots -->
+              <circle cx="52" cy="336" r="1.4" fill="#F6E3B0" opacity="0.5" />
+              <circle cx="322" cy="340" r="1.2" fill="#85CED1" opacity="0.45" />
+            </g>
+
+            <!-- ===== LEFT CANDLE ===== -->
+            <g class="tbl-candle" aria-hidden="true">
+              <ellipse cx="34" cy="180" rx="18" ry="5.5" fill="rgba(0,0,0,0.42)" />
+              <ellipse cx="34" cy="177" rx="14" ry="4.5" fill="url(#tblGoldMetal)" />
+              <rect x="31" y="160" width="6" height="17" rx="2" fill="url(#tblGoldMetal)" />
+              <ellipse cx="34" cy="160" rx="11" ry="3.2" fill="url(#tblGoldGrad)" />
+              <rect x="26" y="122" width="16" height="39" rx="3" fill="url(#tblWaxGrad)" />
+              <!-- Wax drip -->
+              <path d="M30 123 Q29 135 31 139 Q33 134 32 123 Z" fill="#FFF8EE" opacity="0.82" />
+              <ellipse cx="34" cy="122" rx="8" ry="2.2" fill="#FFECC9" />
+              <line x1="34" y1="122" x2="34" y2="117" stroke="#2D201A" stroke-width="1.4" stroke-linecap="round" />
+              <g class="tbl-flame" style="transform-origin: 34px 117px;">
+                <path d="M34 98 Q41 110 34 118 Q27 110 34 98 Z" fill="url(#tblFlameCore)" />
+              </g>
+            </g>
+
+            <!-- ===== RIGHT CANDLE ===== -->
+            <g class="tbl-candle" aria-hidden="true">
+              <ellipse cx="341" cy="184" rx="18" ry="5.5" fill="rgba(0,0,0,0.42)" />
+              <ellipse cx="341" cy="181" rx="14" ry="4.5" fill="url(#tblGoldMetal)" />
+              <rect x="338" y="166" width="6" height="15" rx="2" fill="url(#tblGoldMetal)" />
+              <ellipse cx="341" cy="166" rx="10.5" ry="3" fill="url(#tblGoldGrad)" />
+              <rect x="333.5" y="129" width="15" height="37" rx="3" fill="url(#tblWaxGrad)" />
+              <path d="M344 130 Q345 142 343 145 Q342 140 342 130 Z" fill="#FFF8EE" opacity="0.82" />
+              <ellipse cx="341" cy="129" rx="7.5" ry="2.1" fill="#FFECC9" />
+              <line x1="341" y1="129" x2="341" y2="124" stroke="#2D201A" stroke-width="1.4" stroke-linecap="round" />
+              <g class="tbl-flame tbl-flame--delay" style="transform-origin: 341px 124px;">
+                <path d="M341 105 Q348 117 341 125 Q334 117 341 105 Z" fill="url(#tblFlameCore)" />
+              </g>
+            </g>
+
+            <!-- ===== WINE BOTTLE (interactive: pop cork & pour) ===== -->
+            <ellipse cx="114" cy="176" rx="32" ry="8" fill="rgba(0,0,0,0.48)" aria-hidden="true" />
+            <g
+              id="table-bottle"
+              class="table-interactive tbl-bottle"
+              role="button"
+              tabindex="0"
+              aria-label="Wine bottle — tap to pop the cork and pour champagne"
+            >
+              <!-- Generous invisible tap target (58 x 158) -->
+              <rect x="85" y="20" width="58" height="158" fill="transparent" />
+
+              <!-- Cork (flies out when popped) -->
+              <g id="tbl-cork" class="tbl-cork">
+                <path d="M106 32 L122 32 L120.5 46 L107.5 46 Z" fill="url(#tblCorkGrad)" />
+                <ellipse cx="114" cy="32" rx="8" ry="2.8" fill="#DFB686" />
+                <path d="M107.5 39 Q114 41.5 120.5 39" stroke="rgba(68, 42, 18, 0.55)" stroke-width="1" fill="none" />
+              </g>
+
+              <!-- Bottle body -->
+              <path
+                d="M105.5 43 L122.5 43 L124 72 Q139 84 139 108 L139 169 Q139 175 114 175 Q89 175 89 169 L89 108 Q89 84 104 72 Z"
+                fill="url(#tblBottleGlass)"
+                stroke="rgba(180, 232, 234, 0.28)"
+                stroke-width="1"
+              />
+              <!-- Gold foil neck -->
+              <path d="M105 43 L123 43 L124.2 70 Q114 75 103.8 70 Z" fill="url(#tblBottleFoil)" />
+              <rect x="103" y="42" width="22" height="4.5" rx="2" fill="url(#tblGoldMetal)" />
+              <!-- Subtle pink-gold neck ribbon -->
+              <path d="M104 66 Q114 70 124 66 L124.4 71 Q114 75 103.6 71 Z" fill="#F7A8C4" opacity="0.88" />
+
+              <!-- Front label -->
+              <rect x="94" y="109" width="40" height="42" rx="4" fill="url(#tblLabelGrad)" stroke="#D9B15A" stroke-width="1.4" />
+              <rect x="96.5" y="111.5" width="35" height="37" rx="2.5" fill="none" stroke="rgba(207, 111, 147, 0.42)" stroke-width="0.9" />
+              <path d="M114 115 L115.6 120.2 L120.8 121.8 L115.6 123.4 L114 128.6 L112.4 123.4 L107.2 121.8 L112.4 120.2 Z" fill="#E8C97E" />
+              <text x="114" y="138" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-size="9.5" font-weight="700" fill="#1F3246">2027</text>
+              <text x="114" y="145.5" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="4.4" font-weight="600" letter-spacing="0.8" fill="#CF6F93">CHEERS</text>
+
+              <!-- Glossy glass specular highlights -->
+              <path d="M97 89 Q94 98 94 110 L94 166" stroke="rgba(220, 248, 250, 0.48)" stroke-width="3.2" stroke-linecap="round" fill="none" />
+              <path d="M132 104 L132 162" stroke="rgba(247, 168, 196, 0.34)" stroke-width="1.8" stroke-linecap="round" fill="none" />
+            </g>
+
+            <!-- Pouring champagne stream (drawn over glasses when bottle tilts) -->
+            <path id="tbl-pour-stream" class="tbl-pour-stream" d="" fill="none" stroke="url(#tblWineSurface)" stroke-width="4.2" stroke-linecap="round" opacity="0" aria-hidden="true" />
+
+            <!-- ===== TWO CHAMPAGNE GLASSES (interactive: clink & cheers) ===== -->
+            <ellipse cx="207" cy="176" rx="18" ry="4.8" fill="rgba(0,0,0,0.42)" aria-hidden="true" />
+            <ellipse cx="265" cy="176" rx="18" ry="4.8" fill="rgba(0,0,0,0.42)" aria-hidden="true" />
+
+            <g
+              id="table-glasses"
+              class="table-interactive tbl-glasses"
+              role="button"
+              tabindex="0"
+              aria-label="Two champagne glasses — tap to clink and say Cheers to 2027"
+            >
+              <!-- Glass 1 (left flute) -->
+              <g id="tbl-glass-1" class="tbl-glass tbl-glass--left">
+                <rect x="182" y="76" width="50" height="106" fill="transparent" />
+                <!-- Foot & stem -->
+                <ellipse cx="207" cy="174" rx="15" ry="3.8" fill="rgba(203, 239, 241, 0.46)" stroke="rgba(246, 227, 176, 0.55)" stroke-width="0.9" />
+                <line x1="207" y1="132" x2="207" y2="173" stroke="rgba(225, 246, 248, 0.72)" stroke-width="2.6" stroke-linecap="round" />
+                <ellipse cx="207" cy="133" rx="4.2" ry="1.8" fill="rgba(246, 227, 176, 0.65)" />
+                <!-- Liquid fill (clipped to bowl) -->
+                <g clip-path="url(#tblGlass1Clip)">
+                  <rect id="tbl-liquid-1" x="193" y="136" width="28" height="0" fill="url(#tblWineLiquid)" />
+                  <ellipse id="tbl-meniscus-1" cx="207" cy="136" rx="12" ry="2.6" fill="url(#tblWineSurface)" opacity="0" />
+                  <g id="tbl-bubbles-1" class="tbl-bubbles" opacity="0">
+                    <circle cx="203" cy="126" r="1.1" fill="#FFF8EE" />
+                    <circle cx="211" cy="118" r="0.9" fill="#FFF8EE" />
+                    <circle cx="206" cy="110" r="1.2" fill="#FFF0D6" />
+                    <circle cx="210" cy="128" r="0.8" fill="#FFFFFF" />
+                    <circle cx="201" cy="116" r="0.8" fill="#FFFFFF" />
+                  </g>
+                </g>
+                <!-- Translucent glass bowl -->
+                <path
+                  d="M196 86 Q196 130 207 132 Q218 130 218 86 Z"
+                  fill="url(#tblGlassShade)"
+                  stroke="rgba(235, 249, 250, 0.78)"
+                  stroke-width="1.2"
+                />
+                <ellipse cx="207" cy="86" rx="11" ry="2.6" fill="rgba(255,255,255,0.12)" stroke="rgba(246, 227, 176, 0.85)" stroke-width="1.1" />
+                <path d="M199.5 91 Q199.5 118 202.5 126" stroke="rgba(255,255,255,0.68)" stroke-width="1.8" stroke-linecap="round" fill="none" />
+              </g>
+
+              <!-- Glass 2 (right flute) -->
+              <g id="tbl-glass-2" class="tbl-glass tbl-glass--right">
+                <rect x="240" y="76" width="50" height="106" fill="transparent" />
+                <ellipse cx="265" cy="174" rx="15" ry="3.8" fill="rgba(203, 239, 241, 0.46)" stroke="rgba(246, 227, 176, 0.55)" stroke-width="0.9" />
+                <line x1="265" y1="132" x2="265" y2="173" stroke="rgba(225, 246, 248, 0.72)" stroke-width="2.6" stroke-linecap="round" />
+                <ellipse cx="265" cy="133" rx="4.2" ry="1.8" fill="rgba(246, 227, 176, 0.65)" />
+                <g clip-path="url(#tblGlass2Clip)">
+                  <rect id="tbl-liquid-2" x="251" y="136" width="28" height="0" fill="url(#tblWineLiquid)" />
+                  <ellipse id="tbl-meniscus-2" cx="265" cy="136" rx="12" ry="2.6" fill="url(#tblWineSurface)" opacity="0" />
+                  <g id="tbl-bubbles-2" class="tbl-bubbles tbl-bubbles--delay" opacity="0">
+                    <circle cx="261" cy="127" r="1.1" fill="#FFF8EE" />
+                    <circle cx="269" cy="117" r="0.9" fill="#FFF8EE" />
+                    <circle cx="264" cy="109" r="1.2" fill="#FFF0D6" />
+                    <circle cx="268" cy="126" r="0.8" fill="#FFFFFF" />
+                    <circle cx="259" cy="114" r="0.8" fill="#FFFFFF" />
+                  </g>
+                </g>
+                <path
+                  d="M254 86 Q254 130 265 132 Q276 130 276 86 Z"
+                  fill="url(#tblGlassShade)"
+                  stroke="rgba(235, 249, 250, 0.78)"
+                  stroke-width="1.2"
+                />
+                <ellipse cx="265" cy="86" rx="11" ry="2.6" fill="rgba(255,255,255,0.12)" stroke="rgba(246, 227, 176, 0.85)" stroke-width="1.1" />
+                <path d="M257.5 91 Q257.5 118 260.5 126" stroke="rgba(255,255,255,0.68)" stroke-width="1.8" stroke-linecap="round" fill="none" />
+              </g>
+            </g>
+
+            <!-- ===== FRUIT PLATTER ===== -->
+            <g class="tbl-platter" aria-hidden="true">
+              <!-- Ground shadow under platter -->
+              <ellipse cx="187.5" cy="274" rx="176" ry="76" fill="rgba(3, 8, 16, 0.56)" />
+              <!-- Outer raised porcelain & gold base -->
+              <ellipse cx="187.5" cy="268" rx="173" ry="76" fill="url(#tblPlatterEdge)" />
+              <!-- Inner platter dish -->
+              <ellipse cx="187.5" cy="263" rx="163" ry="69" fill="url(#tblPlatterFace)" stroke="rgba(232, 201, 126, 0.78)" stroke-width="2" />
+              <!-- Subtle inner aqua decorative ring -->
+              <ellipse cx="187.5" cy="263" rx="147" ry="60" fill="none" stroke="rgba(133, 206, 209, 0.45)" stroke-width="1.2" stroke-dasharray="6 5" />
+            </g>
+
+            <!-- Soft shadows beneath fruits & grape bunch -->
+            <g aria-hidden="true" opacity="0.32" fill="#1C2E3C">
+              <ellipse cx="64" cy="242" rx="22" ry="8" />
+              <ellipse cx="68" cy="297" rx="21" ry="7.5" />
+              <ellipse cx="116" cy="322" rx="22" ry="7" />
+              <ellipse cx="264" cy="322" rx="20" ry="7" />
+              <ellipse cx="316" cy="266" rx="24" ry="8.5" />
+              <ellipse id="tbl-grape-shadow" cx="187" cy="311" rx="64" ry="15" />
+            </g>
+
+            <!-- ===== 5 ROUND FRUITS AROUND THE GRAPES ===== -->
+            <!-- 1. Apple (health) -->
+            <g
+              class="table-interactive tbl-fruit"
+              data-fruit="apple"
+              role="button"
+              tabindex="0"
+              aria-label="Apple — tap for a wish about health"
+              style="transform-origin: 64px 236px;"
+            >
+              <rect x="38" y="192" width="52" height="54" fill="transparent" />
+              <path d="M64 202 Q66 193 70 191" stroke="#5A3924" stroke-width="2.6" stroke-linecap="round" fill="none" />
+              <path d="M66 198 Q78 190 83 199 Q74 205 66 198 Z" fill="url(#tblLeafGrad)" />
+              <path
+                d="M64 203 C55 196 42 204 42 219 C42 234 52 243 60 242 C62.5 241.5 64 240 64 240 C64 240 65.5 241.5 68 242 C76 243 86 234 86 219 C86 204 73 196 64 203 Z"
+                fill="url(#tblAppleGrad)"
+              />
+              <path d="M58 205 Q64 209 70 205" stroke="rgba(105, 16, 38, 0.45)" stroke-width="1.6" fill="none" stroke-linecap="round" />
+              <ellipse cx="53" cy="215" rx="4.5" ry="8" transform="rotate(18 53 215)" fill="rgba(255, 240, 244, 0.56)" />
+            </g>
+
+            <!-- 2. Orange (luck) -->
+            <g
+              class="table-interactive tbl-fruit"
+              data-fruit="orange"
+              role="button"
+              tabindex="0"
+              aria-label="Orange — tap for a wish about luck"
+              style="transform-origin: 68px 294px;"
+            >
+              <rect x="43" y="250" width="50" height="50" fill="transparent" />
+              <circle cx="68" cy="276" r="22" fill="url(#tblOrangeGrad)" />
+              <!-- Subtle citrus dimples -->
+              <g fill="#B35412" opacity="0.34">
+                <circle cx="58" cy="272" r="0.9" /><circle cx="64" cy="264" r="0.9" /><circle cx="77" cy="271" r="0.9" />
+                <circle cx="82" cy="281" r="0.9" /><circle cx="62" cy="286" r="0.9" /><circle cx="73" cy="289" r="0.9" />
+                <circle cx="72" cy="277" r="0.8" /><circle cx="55" cy="281" r="0.8" />
+              </g>
+              <path d="M65 256 L68 259 L71 256 L69 253 L67 253 Z" fill="#3D7F53" />
+              <ellipse cx="58" cy="267" rx="5" ry="3.2" transform="rotate(-32 58 267)" fill="rgba(255, 248, 224, 0.55)" />
+            </g>
+
+            <!-- 3. Kiwi (abundance) — whole fuzzy kiwi + sliced bright green-aqua half -->
+            <g
+              class="table-interactive tbl-fruit"
+              data-fruit="kiwi"
+              role="button"
+              tabindex="0"
+              aria-label="Kiwi — tap for a wish about abundance"
+              style="transform-origin: 116px 318px;"
+            >
+              <rect x="90" y="280" width="52" height="48" fill="transparent" />
+              <ellipse cx="110" cy="304" rx="19" ry="15" transform="rotate(-12 110 304)" fill="url(#tblKiwiShell)" />
+              <ellipse cx="121" cy="306" rx="16" ry="14" transform="rotate(10 121 306)" fill="#6C492B" />
+              <ellipse cx="121" cy="306" rx="13.8" ry="11.8" transform="rotate(10 121 306)" fill="url(#tblKiwiFlesh)" />
+              <ellipse cx="121" cy="306" rx="4.5" ry="3.6" transform="rotate(10 121 306)" fill="#F3FAE2" />
+              <!-- Tiny kiwi seeds -->
+              <g fill="#222C1D">
+                <circle cx="114.5" cy="303" r="0.95" /><circle cx="117" cy="299.5" r="0.95" /><circle cx="123" cy="299" r="0.95" />
+                <circle cx="127.5" cy="302.5" r="0.95" /><circle cx="128" cy="308.5" r="0.95" /><circle cx="124" cy="312.5" r="0.95" />
+                <circle cx="118" cy="312.5" r="0.95" /><circle cx="114.2" cy="308.5" r="0.95" />
+              </g>
+            </g>
+
+            <!-- 4. Pear (joy) -->
+            <g
+              class="table-interactive tbl-fruit"
+              data-fruit="pear"
+              role="button"
+              tabindex="0"
+              aria-label="Pear — tap for a wish about joy"
+              style="transform-origin: 264px 318px;"
+            >
+              <rect x="239" y="268" width="50" height="58" fill="transparent" />
+              <path d="M262 276 Q260 268 256 266" stroke="#5A3924" stroke-width="2.4" stroke-linecap="round" fill="none" />
+              <path d="M262 275 Q271 268 276 274 Q269 279 262 275 Z" fill="url(#tblLeafGrad)" />
+              <path
+                d="M262 276 C255 276 253 285 251 292 C247 299 245 308 251 316 C256 322 272 322 277 316 C283 308 281 299 277 292 C275 285 271 276 262 276 Z"
+                fill="url(#tblPearGrad)"
+              />
+              <!-- Rosy warm cheek -->
+              <ellipse cx="271" cy="305" rx="6" ry="8" fill="#F7A8C4" opacity="0.34" />
+              <ellipse cx="256" cy="297" rx="3.4" ry="7.2" transform="rotate(14 256 297)" fill="rgba(255, 252, 232, 0.56)" />
+            </g>
+
+            <!-- 5. Melon (sweetness) -->
+            <g
+              class="table-interactive tbl-fruit"
+              data-fruit="melon"
+              role="button"
+              tabindex="0"
+              aria-label="Melon — tap for a wish about sweetness"
+              style="transform-origin: 316px 264px;"
+            >
+              <rect x="290" y="216" width="54" height="54" fill="transparent" />
+              <circle cx="316" cy="242" r="24" fill="url(#tblMelonGrad)" />
+              <!-- Subtle netted cantaloupe/honeydew skin -->
+              <g stroke="rgba(255, 248, 226, 0.34)" stroke-width="0.9" fill="none">
+                <path d="M298 228 Q316 244 334 230" />
+                <path d="M294 242 Q316 256 338 242" />
+                <path d="M299 255 Q316 262 333 253" />
+                <path d="M306 220 Q312 242 305 264" />
+                <path d="M320 218 Q322 242 325 264" />
+              </g>
+              <path d="M312 219 Q316 213 321 215" stroke="#5A7245" stroke-width="2.2" stroke-linecap="round" fill="none" />
+              <ellipse cx="305" cy="232" rx="5.5" ry="3.5" transform="rotate(-34 305 232)" fill="rgba(255, 252, 236, 0.58)" />
+            </g>
+
+            <!-- ===== BIG BUNCH OF EXACTLY 12 GRAPES IN THE CENTER ===== -->
+            <g class="tbl-grape-vine" aria-hidden="true">
+              <!-- Woody stem & delicate curly tendril -->
+              <path d="M187 182 Q188 164 198 158" stroke="#6B4A31" stroke-width="3.6" stroke-linecap="round" fill="none" />
+              <path d="M187 178 Q170 176 154 185" stroke="#5D412C" stroke-width="2.2" stroke-linecap="round" fill="none" />
+              <path d="M187 178 Q205 176 222 185" stroke="#5D412C" stroke-width="2.2" stroke-linecap="round" fill="none" />
+              <path d="M196 161 Q209 154 214 163 Q217 170 209 170" stroke="#75BEAD" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.82" />
+              <!-- Left shaded vine leaf -->
+              <path d="M181 174 C166 159 144 164 142 182 C154 184 167 184 181 174 Z" fill="url(#tblLeafGrad)" stroke="rgba(220, 248, 240, 0.35)" stroke-width="0.9" />
+              <path d="M178 175 Q162 174 148 180" stroke="rgba(220, 248, 240, 0.45)" stroke-width="1" fill="none" />
+              <!-- Right shaded vine leaf -->
+              <path d="M194 174 C210 159 231 164 233 182 C221 184 208 184 194 174 Z" fill="url(#tblLeafGrad)" stroke="rgba(220, 248, 240, 0.35)" stroke-width="0.9" />
+              <path d="M197 175 Q213 174 227 180" stroke="rgba(220, 248, 240, 0.45)" stroke-width="1" fill="none" />
+              <!-- Organic curved branching vine stems visible as grapes are eaten -->
+              <g class="tbl-vine-branches" stroke="rgba(118, 86, 58, 0.7)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+                <path d="M187 180 Q183 212 189 246 Q192 272 186 296" stroke-width="2.4" />
+                <path d="M185 190 Q164 192 146 197" stroke-width="1.6" />
+                <path d="M185 192 Q208 190 228 196" stroke-width="1.6" />
+                <path d="M186 220 Q158 228 126 232" stroke-width="1.5" />
+                <path d="M188 222 Q218 228 248 232" stroke-width="1.5" />
+                <path d="M189 252 Q168 262 146 266" stroke-width="1.4" />
+                <path d="M190 254 Q210 262 229 266" stroke-width="1.4" />
+                <path d="M188 282 Q176 291 167 299" stroke-width="1.3" />
+                <path d="M188 282 Q199 292 208 299" stroke-width="1.3" />
+              </g>
+            </g>
+
+            <!-- Container for the 12 interactive grapes (3 - 4 - 3 - 2 = 12) -->
+            <g id="table-grapes" class="tbl-grapes" role="group" aria-label="Bunch of 12 New Year grapes">
+              <!-- Row 1 (3 grapes) -->
+              <g class="table-interactive tbl-grape" data-grape="1" role="button" tabindex="0" aria-label="Grape 1 of 12" style="transform-origin: 143px 196px;">
+                <circle cx="143" cy="196" r="22.5" fill="transparent" />
+                <circle class="tbl-grape-body" cx="143" cy="196" r="20.5" fill="url(#tblGrapeGrad)" />
+                <ellipse class="tbl-grape-gloss" cx="136" cy="188" rx="6.2" ry="3.8" transform="rotate(-32 136 188)" fill="rgba(255,244,250,0.68)" />
+                <circle class="tbl-grape-rim" cx="151" cy="208" r="2.2" fill="rgba(133,206,209,0.34)" />
+              </g>
+              <g class="table-interactive tbl-grape" data-grape="2" role="button" tabindex="0" aria-label="Grape 2 of 12" style="transform-origin: 187px 196px;">
+                <circle cx="187" cy="196" r="22.5" fill="transparent" />
+                <circle class="tbl-grape-body" cx="187" cy="196" r="20.5" fill="url(#tblGrapeGradAlt)" />
+                <ellipse class="tbl-grape-gloss" cx="180" cy="188" rx="6.2" ry="3.8" transform="rotate(-32 180 188)" fill="rgba(255,244,250,0.68)" />
+                <circle class="tbl-grape-rim" cx="195" cy="208" r="2.2" fill="rgba(246,227,176,0.38)" />
+              </g>
+              <g class="table-interactive tbl-grape" data-grape="3" role="button" tabindex="0" aria-label="Grape 3 of 12" style="transform-origin: 231px 196px;">
+                <circle cx="231" cy="196" r="22.5" fill="transparent" />
+                <circle class="tbl-grape-body" cx="231" cy="196" r="20.5" fill="url(#tblGrapeGrad)" />
+                <ellipse class="tbl-grape-gloss" cx="224" cy="188" rx="6.2" ry="3.8" transform="rotate(-32 224 188)" fill="rgba(255,244,250,0.68)" />
+                <circle class="tbl-grape-rim" cx="239" cy="208" r="2.2" fill="rgba(133,206,209,0.34)" />
+              </g>
+
+              <!-- Row 2 (4 grapes) -->
+              <g class="table-interactive tbl-grape" data-grape="4" role="button" tabindex="0" aria-label="Grape 4 of 12" style="transform-origin: 121px 232px;">
+                <circle cx="121" cy="232" r="22.5" fill="transparent" />
+                <circle class="tbl-grape-body" cx="121" cy="232" r="20.5" fill="url(#tblGrapeGradAlt)" />
+                <ellipse class="tbl-grape-gloss" cx="114" cy="224" rx="6.2" ry="3.8" transform="rotate(-32 114 224)" fill="rgba(255,244,250,0.68)" />
+                <circle class="tbl-grape-rim" cx="129" cy="244" r="2.2" fill="rgba(246,227,176,0.36)" />
+              </g>
+              <g class="table-interactive tbl-grape" data-grape="5" role="button" tabindex="0" aria-label="Grape 5 of 12" style="transform-origin: 165px 232px;">
+                <circle cx="165" cy="232" r="22.5" fill="transparent" />
+                <circle class="tbl-grape-body" cx="165" cy="232" r="21" fill="url(#tblGrapeGrad)" />
+                <ellipse class="tbl-grape-gloss" cx="158" cy="224" rx="6.4" ry="3.9" transform="rotate(-32 158 224)" fill="rgba(255,244,250,0.72)" />
+                <circle class="tbl-grape-rim" cx="173" cy="244" r="2.3" fill="rgba(133,206,209,0.36)" />
+              </g>
+              <g class="table-interactive tbl-grape" data-grape="6" role="button" tabindex="0" aria-label="Grape 6 of 12" style="transform-origin: 209px 232px;">
+                <circle cx="209" cy="232" r="22.5" fill="transparent" />
+                <circle class="tbl-grape-body" cx="209" cy="232" r="21" fill="url(#tblGrapeGradAlt)" />
+                <ellipse class="tbl-grape-gloss" cx="202" cy="224" rx="6.4" ry="3.9" transform="rotate(-32 202 224)" fill="rgba(255,244,250,0.72)" />
+                <circle class="tbl-grape-rim" cx="217" cy="244" r="2.3" fill="rgba(246,227,176,0.38)" />
+              </g>
+              <g class="table-interactive tbl-grape" data-grape="7" role="button" tabindex="0" aria-label="Grape 7 of 12" style="transform-origin: 253px 232px;">
+                <circle cx="253" cy="232" r="22.5" fill="transparent" />
+                <circle class="tbl-grape-body" cx="253" cy="232" r="20.5" fill="url(#tblGrapeGrad)" />
+                <ellipse class="tbl-grape-gloss" cx="246" cy="224" rx="6.2" ry="3.8" transform="rotate(-32 246 224)" fill="rgba(255,244,250,0.68)" />
+                <circle class="tbl-grape-rim" cx="261" cy="244" r="2.2" fill="rgba(133,206,209,0.34)" />
+              </g>
+
+              <!-- Row 3 (3 grapes) -->
+              <g class="table-interactive tbl-grape" data-grape="8" role="button" tabindex="0" aria-label="Grape 8 of 12" style="transform-origin: 143px 268px;">
+                <circle cx="143" cy="268" r="22.5" fill="transparent" />
+                <circle class="tbl-grape-body" cx="143" cy="268" r="20.5" fill="url(#tblGrapeGrad)" />
+                <ellipse class="tbl-grape-gloss" cx="136" cy="260" rx="6.2" ry="3.8" transform="rotate(-32 136 260)" fill="rgba(255,244,250,0.68)" />
+                <circle class="tbl-grape-rim" cx="151" cy="280" r="2.2" fill="rgba(246,227,176,0.36)" />
+              </g>
+              <g class="table-interactive tbl-grape" data-grape="9" role="button" tabindex="0" aria-label="Grape 9 of 12" style="transform-origin: 187px 268px;">
+                <circle cx="187" cy="268" r="22.5" fill="transparent" />
+                <circle class="tbl-grape-body" cx="187" cy="268" r="21" fill="url(#tblGrapeGradAlt)" />
+                <ellipse class="tbl-grape-gloss" cx="180" cy="260" rx="6.4" ry="3.9" transform="rotate(-32 180 260)" fill="rgba(255,244,250,0.72)" />
+                <circle class="tbl-grape-rim" cx="195" cy="280" r="2.3" fill="rgba(133,206,209,0.36)" />
+              </g>
+              <g class="table-interactive tbl-grape" data-grape="10" role="button" tabindex="0" aria-label="Grape 10 of 12" style="transform-origin: 231px 268px;">
+                <circle cx="231" cy="268" r="22.5" fill="transparent" />
+                <circle class="tbl-grape-body" cx="231" cy="268" r="20.5" fill="url(#tblGrapeGrad)" />
+                <ellipse class="tbl-grape-gloss" cx="224" cy="260" rx="6.2" ry="3.8" transform="rotate(-32 224 260)" fill="rgba(255,244,250,0.68)" />
+                <circle class="tbl-grape-rim" cx="239" cy="280" r="2.2" fill="rgba(246,227,176,0.36)" />
+              </g>
+
+              <!-- Row 4 (2 grapes) -->
+              <g class="table-interactive tbl-grape" data-grape="11" role="button" tabindex="0" aria-label="Grape 11 of 12" style="transform-origin: 165px 302px;">
+                <circle cx="165" cy="302" r="22.5" fill="transparent" />
+                <circle class="tbl-grape-body" cx="165" cy="302" r="20.2" fill="url(#tblGrapeGradAlt)" />
+                <ellipse class="tbl-grape-gloss" cx="158" cy="294" rx="6" ry="3.7" transform="rotate(-32 158 294)" fill="rgba(255,244,250,0.68)" />
+                <circle class="tbl-grape-rim" cx="173" cy="314" r="2.1" fill="rgba(133,206,209,0.36)" />
+              </g>
+              <g class="table-interactive tbl-grape" data-grape="12" role="button" tabindex="0" aria-label="Grape 12 of 12" style="transform-origin: 209px 302px;">
+                <circle cx="209" cy="302" r="22.5" fill="transparent" />
+                <circle class="tbl-grape-body" cx="209" cy="302" r="20.2" fill="url(#tblGrapeGrad)" />
+                <ellipse class="tbl-grape-gloss" cx="202" cy="294" rx="6" ry="3.7" transform="rotate(-32 202 294)" fill="rgba(255,244,250,0.68)" />
+                <circle class="tbl-grape-rim" cx="217" cy="314" r="2.1" fill="rgba(246,227,176,0.38)" />
+              </g>
+            </g>
+
+            <!-- Sparkle burst anchor between the two glass rims on clink -->
+            <g id="tbl-clink-spark" class="tbl-clink-spark" aria-hidden="true" opacity="0" style="transform-origin: 236px 86px;">
+              <path d="M236 68 L239 83 L254 86 L239 89 L236 104 L233 89 L218 86 L233 83 Z" fill="#FFF8EE" />
+              <circle cx="236" cy="86" r="6" fill="#F6E3B0" opacity="0.9" />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
   </main>
 
   <!-- Grand Finale Overlay ("Celebrate with me") -->
