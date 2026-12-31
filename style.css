@@ -1122,29 +1122,22 @@ body[data-screen="song"] .sky-scrim {
 }
 
 .tap-open-label {
-  border: 1px solid rgba(246, 227, 176, 0.55);
-  background: rgba(9, 19, 34, 0.52);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-radius: 999px;
-  padding: 9px 28px;
-  min-height: 44px;
+  margin: 0;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: default;
   font-family: var(--font-hand);
   font-size: clamp(1.3rem, 3.2vw, 1.6rem);
   font-weight: 600;
   color: var(--cream);
   text-shadow: 0 2px 10px rgba(4, 10, 20, 0.55);
-  box-shadow: 0 8px 24px rgba(4, 10, 20, 0.34), 0 0 20px rgba(133, 206, 209, 0.16);
-  animation: gentlePulse 2.6s ease-in-out infinite;
-  transition: transform 0.2s var(--ease-out), background 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
+  animation: tapOpenPulse 2.6s ease-in-out infinite;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .tap-open-label:hover {
-    background: rgba(20, 42, 66, 0.72);
-    border-color: var(--pink-soft);
-    transform: scale(1.04);
-  }
+@keyframes tapOpenPulse {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
 }
 
 /* ==================== SCREEN 2: MENU (FITS LAPTOP NO SCROLL) ==================== */
@@ -2484,6 +2477,171 @@ body[data-screen="table"] .sky-scrim {
   padding: 0;
 }
 
+.table-lantern-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.table-sky-lantern {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transform-origin: 50% 8%;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.table-sky-lantern.is-floating {
+  animation: tableLanternFloat var(--dur, 12s) linear forwards;
+}
+
+.table-sky-lantern--pink {
+  --tl-core: #FFF5F9;
+  --tl-body: #F7A8C4;
+  --tl-edge: #C46086;
+  --tl-halo: rgba(247, 168, 196, 0.56);
+  --tl-halo-mid: rgba(247, 168, 196, 0.22);
+  --tl-string: rgba(255, 224, 236, 0.72);
+}
+
+.table-sky-lantern--aqua {
+  --tl-core: #F2FEFF;
+  --tl-body: #85CED1;
+  --tl-edge: #3D9398;
+  --tl-halo: rgba(133, 206, 209, 0.55);
+  --tl-halo-mid: rgba(133, 206, 209, 0.21);
+  --tl-string: rgba(210, 246, 248, 0.72);
+}
+
+.table-sky-lantern--gold {
+  --tl-core: #FFFDF3;
+  --tl-body: #F2C974;
+  --tl-edge: #BE8530;
+  --tl-halo: rgba(232, 201, 126, 0.6);
+  --tl-halo-mid: rgba(232, 201, 126, 0.23);
+  --tl-string: rgba(255, 238, 194, 0.74);
+}
+
+.tl-lantern {
+  position: relative;
+  width: var(--tl-lw, 28px);
+  height: var(--tl-lh, 36px);
+  flex-shrink: 0;
+}
+
+.tl-lantern-glow {
+  position: absolute;
+  inset: -95%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    var(--tl-halo) 0%,
+    var(--tl-halo-mid) 36%,
+    rgba(0, 0, 0, 0) 70%
+  );
+  pointer-events: none;
+}
+
+.tl-lantern-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 44% 44% 26% 26% / 36% 36% 64% 64%;
+  background: radial-gradient(
+    ellipse 70% 60% at 50% 72%,
+    #FFFFFF 0%,
+    var(--tl-core) 26%,
+    var(--tl-body) 68%,
+    var(--tl-edge) 100%
+  );
+  border: 1px solid rgba(255, 250, 240, 0.52);
+  box-shadow: 0 0 14px var(--tl-halo);
+  overflow: hidden;
+}
+
+.tl-flame {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  width: 34%;
+  height: 28%;
+  margin-left: -17%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFFFF 0%, var(--tl-core) 58%, rgba(255, 255, 255, 0) 100%);
+  opacity: 0.92;
+  animation: lanternFlameFlicker var(--tl-flicker, 1.5s) ease-in-out infinite alternate;
+}
+
+.tl-lantern-rim {
+  position: absolute;
+  left: 24%;
+  right: 24%;
+  bottom: -2px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(110, 74, 42, 0.72);
+}
+
+.tl-string {
+  width: 1px;
+  height: var(--tl-str, 11px);
+  background: linear-gradient(180deg, var(--tl-string) 0%, rgba(255, 248, 238, 0.42) 100%);
+  flex-shrink: 0;
+}
+
+.tl-polaroid {
+  width: var(--tl-pw, 76px);
+  padding: 4px 4px 10px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #FFFDF9 0%, #F6EFE2 100%);
+  box-shadow:
+    0 6px 18px rgba(4, 10, 20, 0.42),
+    0 0 14px var(--tl-halo-mid);
+  flex-shrink: 0;
+}
+
+.tl-polaroid img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1.5px;
+}
+
+@keyframes tableLanternFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0px, 0px, 0) rotate(var(--r0, -3deg));
+  }
+  14% {
+    opacity: var(--max-op, 0.92);
+  }
+  25% {
+    transform: translate3d(var(--sway1, 14px), calc(var(--rise, -340px) * 0.25), 0) rotate(var(--r1, 2.8deg));
+  }
+  50% {
+    transform: translate3d(var(--sway2, -12px), calc(var(--rise, -340px) * 0.5), 0) rotate(var(--r2, -2.5deg));
+  }
+  75% {
+    transform: translate3d(var(--sway3, 15px), calc(var(--rise, -340px) * 0.75), 0) rotate(var(--r3, 2.6deg));
+  }
+  84% {
+    opacity: var(--max-op, 0.92);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--sway4, -8px), var(--rise, -340px), 0) rotate(var(--r4, -1.8deg));
+  }
+}
+
 .table-fx-layer {
   position: fixed;
   inset: 0;
@@ -2935,5 +3093,16 @@ body[data-screen="table"] .sky-scrim {
   .tbl-grape.is-eaten {
     opacity: 0;
     transform: none;
+  }
+  .table-sky-lantern {
+    animation: none !important;
+    transform: none !important;
+    will-change: opacity;
+  }
+  .table-sky-lantern.is-reduced {
+    transition: opacity 1.4s ease !important;
+  }
+  .tl-flame {
+    animation: none !important;
   }
 }

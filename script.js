@@ -2493,7 +2493,10 @@ function goToScreen(nextId, options = {}) {
   if (prevId === "song") stopSongPlayback();
   if (nextId === "song") AudioFX.setSongPlaying(true);
   if (prevId === "letter") clearLetterTimer();
-  if (prevId === "table") clearTableTimers();
+  if (prevId === "table") {
+    clearTableTimers();
+    stopTableLanterns();
+  }
   if (prevId === "flowers") {
     World.roseBursts = [];
     World.petalShowerTimer = 0;
@@ -2576,6 +2579,7 @@ function onEnterScreen(screenId) {
   if (screenId === "letter") startLetterTypewriter();
   else if (screenId === "song") mountSongEmbed();
   else if (screenId === "flowers") restartBouquetBloom();
+  else if (screenId === "table") startTableLanterns();
 
   const heading = screens[screenId].querySelector("h1, h2");
   if (heading) {
@@ -3584,7 +3588,6 @@ function initEvents() {
   window.addEventListener("pageshow", () => AudioFX.onVisibilityChange(false));
 
   document.getElementById("btn-envelope")?.addEventListener("click", openEnvelope);
-  document.getElementById("btn-tap-open")?.addEventListener("click", openEnvelope);
   document.getElementById("btn-lantern-skip")?.addEventListener("click", skipLanternTransition);
 
   document.querySelectorAll("[data-nav]").forEach((btn) => {
@@ -4168,6 +4171,366 @@ function initDiningTable() {
   });
   document.getElementById("btn-table-again")?.addEventListener("click", resetDiningTable);
   updateTableCounter();
+  if (typeof requestIdleCallback === "function") {
+    requestIdleCallback(() => preloadTableLanternPhotos(), { timeout: 2500 });
+  } else {
+    setTimeout(preloadTableLanternPhotos, 1200);
+  }
+}
+
+/* ---------- Dining Table Flying Polaroid Lanterns ---------- */
+const TABLE_LANTERN_PHOTOS = [
+  "assets/a449bddb-e325-4434-8ff8-3d0a8599f2fe.jpg",
+  "assets/c19a54fd-b980-48b4-8aca-e71b321131f3.jpg",
+  "assets/eb84964e-d672-4f63-9f96-0c71fb873a9f.jpg",
+  "assets/6fb1d0e1-fb0c-4d1b-b094-233cc91e6b6a.jpg",
+  "assets/e1.jpg",
+  "assets/e2.jpg",
+  "assets/e3.jpg",
+  "assets/e4.jpg"
+];
+
+const TABLE_LANTERN_COLORS = ["pink", "aqua", "gold"];
+
+const tableLanternState = {
+  active: false,
+  runId: 0,
+  timers: [],
+  spawnTimer: null,
+  activeItems: new Set(),
+  deck: [],
+  lastPhoto: "",
+  lastColor: "",
+  preloadPromise: null,
+  preloaded: new Map(), // src -> { img, width, height, ready }
+  visibilityBound: false
+};
+
+function getTableLanternMaxCount() {
+  return window.matchMedia("(max-width: 767px)").matches ? 2 : 4;
+}
+
+function shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function preloadTableLanternPhotos() {
+  if (tableLanternState.preloadPromise) return tableLanternState.preloadPromise;
+
+  const jobs = TABLE_LANTERN_PHOTOS.map(
+    (src) =>
+      new Promise((resolve) => {
+        const img = new Image();
+        img.decoding = "async";
+        const entry = { img, width: 1, height: 1, ready: false };
+        tableLanternState.preloaded.set(src, entry);
+
+        const done = (ok) => {
+          if (ok && img.naturalWidth > 0 && img.naturalHeight > 0) {
+            entry.width = img.naturalWidth;
+            entry.height = img.naturalHeight;
+            entry.ready = true;
+          }
+          if (ok && typeof img.decode === "function") {
+            img.decode().catch(() => {}).finally(resolve);
+          } else {
+            resolve();
+          }
+        };
+
+        img.addEventListener("load", () => done(true), { once: true });
+        img.addEventListener("error", () => done(false), { once: true });
+        img.src = src;
+        if (img.complete && img.naturalWidth > 0) done(true);
+      })
+  );
+
+  tableLanternState.preloadPromise = Promise.all(jobs);
+  return tableLanternState.preloadPromise;
+}
+
+function nextTableLanternPhoto() {
+  const readySources = TABLE_LANTERN_PHOTOS.filter((src) => {
+    const entry = tableLanternState.preloaded.get(src);
+    return entry && entry.ready;
+  });
+  const pool = readySources.length > 0 ? readySources : TABLE_LANTERN_PHOTOS;
+
+  if (tableLanternState.deck.length === 0) {
+    tableLanternState.deck = shuffleArray(pool);
+    if (
+      tableLanternState.deck.length > 1 &&
+      tableLanternState.deck[tableLanternState.deck.length - 1] === tableLanternState.lastPhoto
+    ) {
+      const swapIdx = Math.floor(Math.random() * (tableLanternState.deck.length - 1));
+      const lastIdx = tableLanternState.deck.length - 1;
+      [tableLanternState.deck[swapIdx], tableLanternState.deck[lastIdx]] = [
+        tableLanternState.deck[lastIdx],
+        tableLanternState.deck[swapIdx]
+      ];
+    }
+  }
+
+  let src = tableLanternState.deck.pop();
+  if (!readySources.includes(src) && readySources.length > 0) {
+    src = readySources[0];
+  }
+  tableLanternState.lastPhoto = src;
+  return src;
+}
+
+function nextTableLanternColor() {
+  const choices = TABLE_LANTERN_COLORS.filter((c) => c !== tableLanternState.lastColor);
+  const picked = choices[Math.floor(Math.random() * choices.length)] || TABLE_LANTERN_COLORS[0];
+  tableLanternState.lastColor = picked;
+  return picked;
+}
+
+function pickTableLanternX(vw, itemWidth, swayPad) {
+  const minX = Math.max(8, swayPad * 0.5);
+  const maxX = Math.max(minX + 1, vw - itemWidth - Math.max(8, swayPad * 0.5));
+  const used = Array.from(tableLanternState.activeItems).map((item) => item.x);
+
+  let bestX = minX + Math.random() * (maxX - minX);
+  let bestScore = -1;
+  for (let i = 0; i < 6; i++) {
+    const candidate = minX + Math.random() * (maxX - minX);
+    if (used.length === 0) return candidate;
+    const minDist = Math.min(...used.map((ux) => Math.abs(ux - candidate)));
+    if (minDist > bestScore) {
+      bestScore = minDist;
+      bestX = candidate;
+    }
+  }
+  return bestX;
+}
+
+function scheduleTableLanternTimer(fn, ms, runId) {
+  const id = setTimeout(() => {
+    tableLanternState.timers = tableLanternState.timers.filter((t) => t !== id);
+    if (!tableLanternState.active || tableLanternState.runId !== runId) return;
+    fn();
+  }, ms);
+  tableLanternState.timers.push(id);
+  return id;
+}
+
+function scheduleNextTableLanternSpawn(runId, delayMs) {
+  if (!tableLanternState.active || tableLanternState.runId !== runId) return;
+  if (tableLanternState.spawnTimer) {
+    clearTimeout(tableLanternState.spawnTimer);
+    tableLanternState.spawnTimer = null;
+  }
+  tableLanternState.spawnTimer = setTimeout(() => {
+    tableLanternState.spawnTimer = null;
+    if (!tableLanternState.active || tableLanternState.runId !== runId) return;
+    if (document.hidden) return;
+
+    const maxCount = getTableLanternMaxCount();
+    if (tableLanternState.activeItems.size < maxCount) {
+      spawnTableLantern(runId);
+    }
+    const isPhone = maxCount <= 2;
+    const nextDelay = isPhone ? 1500 + Math.random() * 1400 : 950 + Math.random() * 1150;
+    scheduleNextTableLanternSpawn(runId, nextDelay);
+  }, delayMs);
+}
+
+function removeTableLantern(item) {
+  if (!tableLanternState.activeItems.has(item)) return;
+  tableLanternState.activeItems.delete(item);
+  item.el.remove();
+}
+
+function spawnTableLantern(runId) {
+  if (!tableLanternState.active || tableLanternState.runId !== runId) return;
+  const layer = document.getElementById("table-lantern-layer");
+  if (!layer) return;
+
+  const maxCount = getTableLanternMaxCount();
+  if (tableLanternState.activeItems.size >= maxCount) return;
+
+  const isPhone = maxCount <= 2;
+  const vw = layer.clientWidth || window.innerWidth;
+  const vh = layer.clientHeight || window.innerHeight;
+  const src = nextTableLanternPhoto();
+  const color = nextTableLanternColor();
+  const entry = tableLanternState.preloaded.get(src);
+  const ratio = entry && entry.width > 0 && entry.height > 0 ? entry.width / entry.height : 1;
+
+  // Balance visual area across portrait, square, and landscape photos with zero cropping
+  const baseWidth = isPhone ? 52 + Math.random() * 14 : 68 + Math.random() * 24;
+  const sizeNorm = Math.min(1, Math.max(0, (baseWidth - (isPhone ? 52 : 68)) / (isPhone ? 14 : 24)));
+  const photoW = Math.round(Math.max(46, Math.min(106, baseWidth * Math.pow(ratio, 0.32))));
+  const photoH = Math.round(photoW / ratio);
+  const framePad = isPhone ? 3 : 4;
+  const chinPad = isPhone ? 8 : 10;
+  const polaroidW = photoW + framePad * 2;
+  const lanternW = Math.round(Math.max(22, Math.min(34, polaroidW * 0.36)));
+  const lanternH = Math.round(lanternW * 1.28);
+  const stringH = isPhone ? 8 + Math.round(Math.random() * 4) : 10 + Math.round(Math.random() * 6);
+  const totalH = lanternH + stringH + photoH + framePad + chinPad;
+
+  const swayMag = isPhone ? 10 + Math.random() * 10 : 14 + Math.random() * 14;
+  const x = pickTableLanternX(vw, polaroidW, swayMag);
+  const horizonHeight = Math.min(vh * 0.325, 286);
+  const skyBottom = vh - horizonHeight;
+  const maxOp = (0.78 + sizeNorm * 0.16).toFixed(2);
+
+  const el = document.createElement("div");
+  el.className = `table-sky-lantern table-sky-lantern--${color}`;
+  el.style.left = `${x.toFixed(1)}px`;
+  el.style.setProperty("--tl-pw", `${polaroidW}px`);
+  el.style.setProperty("--tl-lw", `${lanternW}px`);
+  el.style.setProperty("--tl-lh", `${lanternH}px`);
+  el.style.setProperty("--tl-str", `${stringH}px`);
+  el.style.setProperty("--tl-flicker", `${(1.25 + Math.random() * 0.85).toFixed(2)}s`);
+  el.style.setProperty("--max-op", maxOp);
+
+  const lantern = document.createElement("div");
+  lantern.className = "tl-lantern";
+  lantern.innerHTML =
+    '<div class="tl-lantern-glow"></div>' +
+    '<div class="tl-lantern-body"><div class="tl-flame"></div></div>' +
+    '<div class="tl-lantern-rim"></div>';
+
+  const stringEl = document.createElement("div");
+  stringEl.className = "tl-string";
+
+  const polaroid = document.createElement("div");
+  polaroid.className = "tl-polaroid";
+  polaroid.style.padding = `${framePad}px ${framePad}px ${chinPad}px`;
+
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "";
+  img.decoding = "async";
+  img.draggable = false;
+  if (entry && entry.ready) {
+    img.width = entry.width;
+    img.height = entry.height;
+  }
+  polaroid.appendChild(img);
+
+  el.appendChild(lantern);
+  el.appendChild(stringEl);
+  el.appendChild(polaroid);
+
+  const item = { el, x };
+  tableLanternState.activeItems.add(item);
+
+  if (prefersReducedMotion) {
+    el.classList.add("is-reduced");
+    const hudRect = document.querySelector("#screen-table .table-hud-card")?.getBoundingClientRect();
+    const layerRect = layer.getBoundingClientRect();
+    const hudBottom = hudRect ? Math.max(0, hudRect.bottom - layerRect.top) : vh * 0.24;
+    const minY = hudBottom + 8;
+    const maxY = Math.max(minY + 4, skyBottom - totalH - 6);
+    const y = minY + Math.random() * Math.max(0, maxY - minY);
+    el.style.top = `${Math.round(y)}px`;
+    el.style.opacity = "0";
+    layer.appendChild(el);
+
+    // Double rAF ensures opacity transition triggers reliably after insertion
+    requestAnimationFrame(() => {
+      if (!tableLanternState.active || tableLanternState.runId !== runId) return;
+      requestAnimationFrame(() => {
+        if (!tableLanternState.active || tableLanternState.runId !== runId) return;
+        el.style.opacity = maxOp;
+      });
+    });
+
+    const holdMs = 3200 + Math.random() * 1600;
+    scheduleTableLanternTimer(() => {
+      el.style.opacity = "0";
+      scheduleTableLanternTimer(() => removeTableLantern(item), 1500, runId);
+    }, holdMs, runId);
+    return;
+  }
+
+  // Rising lantern drifting across the sky from just behind the tablecloth horizon
+  const startY = skyBottom - Math.round(totalH * 0.12) + Math.round(Math.random() * 18);
+  const endY = Math.round(-totalH * 0.15 + Math.random() * Math.max(16, vh * 0.08));
+  const riseDist = endY - startY;
+  const durMs = Math.round((isPhone ? 11500 : 12000) + (1 - sizeNorm) * 4200 + Math.random() * 2000);
+  const dir = Math.random() > 0.5 ? 1 : -1;
+
+  el.style.top = `${Math.round(startY)}px`;
+  el.style.setProperty("--rise", `${riseDist}px`);
+  el.style.setProperty("--dur", `${durMs}ms`);
+  el.style.setProperty("--sway1", `${(dir * swayMag * (0.75 + Math.random() * 0.45)).toFixed(1)}px`);
+  el.style.setProperty("--sway2", `${(-dir * swayMag * (0.65 + Math.random() * 0.5)).toFixed(1)}px`);
+  el.style.setProperty("--sway3", `${(dir * swayMag * (0.7 + Math.random() * 0.45)).toFixed(1)}px`);
+  el.style.setProperty("--sway4", `${(-dir * swayMag * (0.35 + Math.random() * 0.4)).toFixed(1)}px`);
+  el.style.setProperty("--r0", `${(-dir * (2 + Math.random() * 2.5)).toFixed(1)}deg`);
+  el.style.setProperty("--r1", `${(dir * (2.2 + Math.random() * 2.8)).toFixed(1)}deg`);
+  el.style.setProperty("--r2", `${(-dir * (1.8 + Math.random() * 2.6)).toFixed(1)}deg`);
+  el.style.setProperty("--r3", `${(dir * (2 + Math.random() * 2.6)).toFixed(1)}deg`);
+  el.style.setProperty("--r4", `${(-dir * (1.4 + Math.random() * 2)).toFixed(1)}deg`);
+  el.classList.add("is-floating");
+
+  el.addEventListener(
+    "animationend",
+    (e) => {
+      if (e.animationName === "tableLanternFloat") removeTableLantern(item);
+    },
+    { once: true }
+  );
+
+  layer.appendChild(el);
+  // Safety cleanup in case animationend is skipped (e.g. backgrounded tab on iOS)
+  scheduleTableLanternTimer(() => removeTableLantern(item), durMs + 1200, runId);
+}
+
+function handleTableLanternVisibility() {
+  if (!tableLanternState.active) return;
+  if (document.hidden) {
+    if (tableLanternState.spawnTimer) {
+      clearTimeout(tableLanternState.spawnTimer);
+      tableLanternState.spawnTimer = null;
+    }
+  } else {
+    scheduleNextTableLanternSpawn(tableLanternState.runId, 450 + Math.random() * 450);
+  }
+}
+
+function startTableLanterns() {
+  stopTableLanterns();
+  tableLanternState.active = true;
+  const runId = ++tableLanternState.runId;
+
+  if (!tableLanternState.visibilityBound) {
+    tableLanternState.visibilityBound = true;
+    document.addEventListener("visibilitychange", handleTableLanternVisibility);
+  }
+
+  preloadTableLanternPhotos().finally(() => {
+    if (!tableLanternState.active || tableLanternState.runId !== runId) return;
+    if (document.hidden) return;
+    spawnTableLantern(runId);
+    const maxCount = getTableLanternMaxCount();
+    const firstFollow = maxCount <= 2 ? 1200 + Math.random() * 700 : 850 + Math.random() * 650;
+    scheduleNextTableLanternSpawn(runId, firstFollow);
+  });
+}
+
+function stopTableLanterns() {
+  tableLanternState.active = false;
+  tableLanternState.runId++;
+  if (tableLanternState.spawnTimer) {
+    clearTimeout(tableLanternState.spawnTimer);
+    tableLanternState.spawnTimer = null;
+  }
+  tableLanternState.timers.forEach((id) => clearTimeout(id));
+  tableLanternState.timers = [];
+  tableLanternState.activeItems.clear();
+  const layer = document.getElementById("table-lantern-layer");
+  if (layer) layer.innerHTML = "";
 }
 
 /* =====================================================================
